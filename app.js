@@ -15,11 +15,11 @@ const defaults=()=>({q:'',element:'全部',star:'稀有度',type:'攻擊類型',
 let f=defaults(),mine='已持有',category='全部',page='',slot=0,template=0,editor=-1,guideQ='',savedScroll=0
 const ordered=[...feat.map(i=>by[i]),...DB.filter(b=>!feat.includes(b.id))]
 function route(){
- dlg.close();let [loc,sub]=location.hash.slice(1).split('/');page=Object.hasOwn(navs,loc)?loc:'atlas'
+ dlg.close();let [loc,sub]=location.hash.slice(1).split('/');page=loc==='raid'||Object.hasOwn(navs,loc)?loc:'atlas'
  $('nav').innerHTML=Object.entries(navs).slice(0,-1).map(([key,[i,t]])=>`<a class="${page===key?'active':''}" href="#${key}">${ic(i,19)}${t}</a>`).join('')
  $('.my').innerHTML=ic('backpack',19)+'我的收藏';$('.my').classList.toggle('active',page==='mine')
  if(page==='guides'){category=sub==='start'?'新手':sub==='equip'?'裝備':'全部';guideQ=''}
- if(page==='atlas'||page==='mine'){f=defaults();if(page==='mine'){f.mode='服裝';mine='已持有'}atlas()}else ({guides:guides,teams:teams,events:calendar,resources:resources})[page]()
+ if(page==='atlas'||page==='mine'){f=defaults();if(page==='mine'){f.mode='服裝';mine='已持有'}atlas()}else ({raid, guides:guides,teams:teams,events:calendar,resources:resources})[page]()
  scrollTo(0,0);if(page==='guides'&&sub==='start')article(2)
 }
 const banner=`<section class="hero"><div class="deco"></div><div><div class="over">BROWN DUST II</div><h1>棕色塵埃 2 <span>攻略站</span></h1><div class="row"><a class="btn primary" href="#guides/start">${ic('book-open',19)}新手入門</a><a class="btn ghost" href="#teams">${ic('swords',19)}隊伍編成</a></div></div></section><a class="notice" href="#events"><strong>${ic('megaphone',18)}活動快訊</strong><i></i><b>3.5 週年活動整理　｜　聖誕主宰斐傑、奇蹟紫羅蘭帕萊特登場</b><time>2026.12.17</time>${ic('chevron-right')}</a>`
@@ -27,7 +27,7 @@ function select(k,vals){return `<select aria-label="${vals[0]}" onchange="change
 function changeF(k,v){f[k]=v;atlas()}
 function atlas(){
  const own=page==='mine',listed=DB.filter(has)
- main.innerHTML=(own?title('我的收藏','',`<div class="row">${btn(ic('download')+'匯出','backup()')}${btn(ic('upload')+'匯入',"$('#file').click()")}<input type="file" id="file" accept=".json" hidden onchange="restore(this)"></div>`)+`<div class="panel flow between"><div><h3>${uniq(listed.map(b=>b.ch)).length} / 88 位角色　·　${listed.length} / 194 件服裝</h3><p class="sub">紀錄存在本機瀏覽器。換裝置或清除資料前請先匯出。</p></div><div class="row">${['已持有','已收藏','未持有','全部'].map(t=>btn(t,`mine='${t}';atlas()`,mine===t?'active':'')).join('')}</div></div>`:banner)+
+ main.innerHTML=(own?title('我的收藏','',`<div class="row">${btn(ic('download')+'匯出','backup()')}${btn(ic('upload')+'匯入',"$('#file').click()")}<input type="file" id="file" accept=".json" hidden onchange="restore(this)"></div>`)+`<div class="panel flow between"><div><h3>${uniq(listed.map(b=>b.ch)).length} / 88 位角色　·　${listed.length} / 194 件服裝</h3><p class="sub">紀錄存在本機瀏覽器。換裝置或清除資料前請先匯出。</p></div><div class="row">${['已持有','已收藏','未持有','全部'].map(t=>btn(t,`mine='${t}';atlas()`,mine===t?'active':'')).join('')}</div></div>`:banner+raidLink)+
  title(own?'服裝紀錄':'角色圖鑑','',search('搜尋角色、服裝或技能…','f.q=this.value;cards()',f.q))+
  `<div class="filters"><div class="elements">${['全部',...Object.keys(els)].map(v=>btn((v==='全部'?'':el(v))+v,`changeF('element','${v}')`,f.element===v?'active':'')).join('')}</div>
  <div class="row">${select('star',['稀有度','5 星','4 星','3 星'])}${select('type',['攻擊類型','物理','魔法'])}${btn(ic('sliders-horizontal')+'篩選',`changeF('more',!f.more)`,f.more||f.tag!=='技能效果'||f.show!=='所有服裝'||f.mode==='服裝'&&!own?'active':'')}<i class="divider"></i>${iconBtn('layout-grid','網格檢視',`changeF('list',false)`,'square '+(!f.list?'active':''))}${iconBtn('list','列表檢視',`changeF('list',true)`,'square '+(f.list?'active':''))}</div></div>
@@ -56,7 +56,7 @@ function build(b){
  if(b.id==='Valze_2'||b.id==='Valze_1')hint='出血以魔法力為基礎。先提高魔法力，再依直擊與持續傷害佔比比較致命傷害裝，並確認能撐過疊加血氣的回合。';let gear=support||hp?['不死黃金盔甲','業火長袍','魅惑之眼']:[atk?simple?'雷霆槌子':'惡龍的魔劍':simple?'毀滅者之眼':'旅行之神的摯友',atk?'神王的銀臂':'背叛的束縛',simple?'不屈的甲冑':'毒蛇之手']
  return `<h4>UR 專用裝備</h4>${gearRow(b.weapon)}<h4>配裝建議</h4><p>${hint}${heal?' 回復量另看技能指定的能力值。':''}</p><p class="sub">以下為可製作的替代或搭配選項。同部位擇一，依對手物理或魔法傷害選防具。</p>${(b.ch==='Valze'?['毀滅者之眼','背叛的束縛','毒蛇之手']:gear).map(name=>gearRow(Object.keys(GEAR).find(k=>GEAR[k].name===name))).join('')}<h4>角色滿級基礎值</h4><p>${stat} ${b.stats.atk}　生命 ${b.stats.hp}　防禦 ${b.stats.def}%　魔抗 ${b.stats.mr}%　致命率 ${b.stats.cr}%　致命傷害 ${b.stats.cdmg}%</p>`
 }
-function own(i,l){if(l<0)delete data.lv[i];else data.lv[i]=l;save();if($('#cards'))atlas();if(page==='teams')teams();detail(i,l<0?0:l,currentTab);toast(l<0?'已改為未持有':'已記錄 '+by[i].title+' +'+l)}
+function own(i,l){if(l<0)delete data.lv[i];else data.lv[i]=l;save();if($('#cards'))atlas();if(page==='teams')teams();if(page==='raid')raid();detail(i,l<0?0:l,currentTab);toast(l<0?'已改為未持有':'已記錄 '+by[i].title+' +'+l)}
 let currentTab=0
 function detail(i,l=level(by[i]),tab=0){
  let b=by[i],v=b.lv[l],pieces=group(b.ch),fmt=t=>String(t).replace(/\{(\w+)\}/g,(_,key)=>v[key]??'—'),down=b.lv.findIndex((x,j)=>j>0&&+x.SP<+b.lv[j-1].SP),range=b.pot.find(p=>p[0]==='Range')
@@ -84,7 +84,7 @@ function lineup(a,edit){return `<div class="slots">${Array.from({length:5},(_,j)
 function move(j,d){let a=slots();[a[j],a[j+d]]=[a[j+d],a[j]];save();teams()}
 function teams(){
  const a=slots(),p=profiles[template],r=p[2].split(' '),sp=a.reduce((s,i)=>s+Number(by[i].lv[level(by[i])].SP),0),other=data.squads.filter((_,k)=>k!==slot).flat().map(i=>by[i].ch),same=a.filter(i=>other.includes(by[i].ch))
- main.innerHTML=title('隊伍編成','最多保存三隊，依出手順序排列')+`<div class="row between spacer"><div class="row">${['第一隊','第二隊','第三隊'].map((t,i)=>btn(t,`slot=${i};teams()`,i===slot?'active':'')).join('')}</div>${btn(ic('sparkles')+'依持有推薦','autoTeam()','primary')}</div>${lineup(a,true)}
+ main.innerHTML=raidLink+title('隊伍編成','最多保存三隊，依出手順序排列')+`<div class="row between spacer"><div class="row">${['第一隊','第二隊','第三隊'].map((t,i)=>btn(t,`slot=${i};teams()`,i===slot?'active':'')).join('')}</div>${btn(ic('sparkles')+'依持有推薦','autoTeam()','primary')}</div>${lineup(a,true)}
  <div class="panel spacer"><div class="row between"><b>技能合計　<span class="gold">${sp} SP</span></b><span class="sub">已持有 ${a.filter(i=>has(by[i])).length} / ${a.length}　·　${a.filter(i=>by[i].type==='物理').length} 物理　${a.filter(i=>by[i].type==='魔法').length} 魔法</span></div>
  <p class="sub">以持有等級估算，未持有按 +0。這是五人各放一次的基礎消耗，未計回復、普攻、潛能與爆發。</p>
  ${same.length?`<p class="gold">其他隊也有 ${same.map(i=>by[i].name).join('、')}，多隊同場前請檢查重複限制。</p>`:''}</div>
@@ -124,7 +124,7 @@ function picker(j){editor=j;modal(`<h2>選擇服裝</h2><div class="flow spacer"
 function choices(){let a=ordered.filter(b=>matches(b,$('#inside input').value)&&(!$('#only').checked||has(b))&&!slots().some((i,j)=>j!==editor&&by[i].ch===b.ch));$('.choices').innerHTML=a.map(b=>btn(pic(b.id)+`<span>${b.name}<small class="block">${b.title}　${has(b)?'+'+level(b):''}</small></span>`,`join('${b.id}',slot,editor)`)).join('')||'沒有符合條件的服裝。'}
 const guidePics=['Valze_2','Palette_2','Justia_2','Diana_1','Helena_2','Layla_1','Fred_1','Rou_1','SacredJustia_2','Celia_3','Dalvi_1','Refithea_2','Granhildr_2','Liatris_1','Eclipse_1','Gray_1']
 function guides(){
- main.innerHTML=title('攻略筆記','16 篇攻略',search('搜尋攻略與關鍵字','guideQ=this.value;guideCards()',guideQ))+`<div class="tabs">${['全部',...uniq(GUIDES.map(g=>g.category))].map(t=>btn(t,`category='${t}';guideQ='';guides()`,category===t?'active':'')).join('')}</div><div class="articles"></div>`;guideCards()
+ main.innerHTML=raidLink+title('攻略筆記','16 篇攻略',search('搜尋攻略與關鍵字','guideQ=this.value;guideCards()',guideQ))+`<div class="tabs">${['全部',...uniq(GUIDES.map(g=>g.category))].map(t=>btn(t,`category='${t}';guideQ='';guides()`,category===t?'active':'')).join('')}</div><div class="articles"></div>`;guideCards()
 }
 function guideCards(){$('.articles').innerHTML=GUIDES.map((g,j)=>(category==='全部'||g.category===category)&&JSON.stringify(g).toLowerCase().includes(guideQ.toLowerCase().trim())?`<button class="article" onclick="article(${j})" data-el="${by[guidePics[j]].el}">${pic(guidePics[j],'thumb')}<span class="gold">${g.category}</span><h3>${g.title}</h3><p>${g.summary}</p><small>${g.sections.length} 個重點　·　${g.links.length} 筆參考</small></button>`:'').join('')||'<div class="empty">這個分類找不到相符的筆記。</div>'}
 function article(j){let g=GUIDES[j];modal(`<div class="gold">${ic('book-open')}　${g.category} 攻略</div><h2 class="spacer">${g.title}</h2><div class="panel">${g.summary}</div><div class="prose">${g.sections.map(([h,t])=>{let code=h.match(/FH[A-Z0-9]{8}/)?.[0];return `<h4>${h}</h4><p>${t}</p>${code?btn(ic('copy')+'複製戰術碼',`copyCode('${code}')`,'copy'):''}`}).join('')}<h4>參考資料與延伸觀看</h4>${g.links.map(link).join('')}</div>${[2,9,10,12].includes(j)?'<a class="btn primary spacer" href="#teams">前往隊伍編成</a>':''}`)}
@@ -133,7 +133,7 @@ function calendar(){
  let today=new Date(Date.now()+28800000).toISOString().slice(0,16),date=s=>(s.startsWith('01')?'2027-':'2026-')+s
  let a=events.map(([kind,name,start,end,time,i,t,url,j])=>{let e=date(end),s=date(start),exact=time.includes(':'),status=today<s+'T08:00'?'即將開始':exact?today>e+'T'+time?'已結束':'進行中':today.slice(0,10)>e?'已結束':today.startsWith(e)?'今日截止':'進行中'
  return {status,html:`<section class="panel event" data-el="${by[i].el}">${pic(i,'face')}<div><div class="row"><span class="chip">${kind}</span><b class="gold">${status}</b></div><h3>${name}</h3><small>${s.replaceAll('-','/')} ～ ${e.replaceAll('-','/')} ${time||'維護前'}</small><p>${t}</p><div class="row">${kind.includes('服裝')||kind.includes('復刻')?btn('查看服裝',`detail('${i}')`):''}${j!==undefined?btn('攻略筆記',`article(${j})`):''}${link(['查閱來源',url])}</div></div></section>`}})
- main.innerHTML=title('活動日曆','台灣時間 · 資料整理至 2026/12/20')+`<div class="flow spacer">${link(['繁中官方最新公告',official])}${link(['3.5 週年專區',ann])}</div><p class="sub spacer">活動依裝置時間分類，維護日請以官方實際開關服時間為準。卡池建議以角色技能及隊伍需求為依據。</p><div class="stack">${['今日截止','進行中','即將開始','已結束'].map(t=>{let r=a.filter(e=>e.status===t).map(e=>e.html).join('');return !r?'':t==='已結束'?'<details><summary>已結束的活動</summary><div class="stack">'+r+'</div></details>':'<h3>'+t+'</h3>'+r}).join('')}</div>`
+ main.innerHTML=raidLink+title('活動日曆','台灣時間 · 資料整理至 2026/12/20')+`<div class="flow spacer">${link(['繁中官方最新公告',official])}${link(['3.5 週年專區',ann])}</div><p class="sub spacer">活動依裝置時間分類，維護日請以官方實際開關服時間為準。卡池建議以角色技能及隊伍需求為依據。</p><div class="stack">${['今日截止','進行中','即將開始','已結束'].map(t=>{let r=a.filter(e=>e.status===t).map(e=>e.html).join('');return !r?'':t==='已結束'?'<details><summary>已結束的活動</summary><div class="stack">'+r+'</div></details>':'<h3>'+t+'</h3>'+r}).join('')}</div>`
 }
 function resources(){
  let links=[['繁中官網 · 消息',official],['3.5 週年特設站',ann],['GameKee · 棕色塵埃 2 Wiki','https://www.gamekee.com/zsca2/'],['巴哈姆特 · 棕色塵埃 2','https://forum.gamer.com.tw/B.php?bsn=76207'],['BD2DB · 全服裝',dburl+'costumes'],['BD2DB · 裝備',dburl+'weapons'],['BD2DB · 陣形模擬器',dburl+'formation/list'],['BD2DB · 末日之書試算',dburl+'last-night-calculator'],['BD2DB · 希望粉末試算',dburl+'powder-calculator'],['BD2DB · 地圖',dburl+'maps'],['BD2DB · 好感度',dburl+'affinity'],['BD2DB · 精煉試算',dburl+'refinement-tool/simulator'],...GUIDES.flatMap(g=>g.links)]
@@ -153,4 +153,3 @@ async function restore(input){
  if(confirm('這份備份含 '+Object.keys(x.lv).length+' 件持有服裝。要覆蓋目前紀錄嗎？')){data={...blank(),lv:x.lv,memo:x.memo,squads:x.squads,fav:uniq(x.fav)};save();atlas();toast('已匯入備份')}
  }catch{toast('格式錯誤，請選擇手帳匯出的 JSON 備份')}input.value=''
 }
-addEventListener('hashchange',route);route();if(fail)toast('本機儲存無法使用，請匯出備份')

@@ -1,0 +1,61 @@
+const raidLink='<a class="notice" href="#raid"><strong>'+ic('swords')+'第 17 季公會戰</strong><i></i><b>亞克・帕爾拉斯｜風魔法雙輸出 15T 排軸與戰術碼</b><time>12/23 22:59 止</time>'+ic('chevron-right')+'</a>'
+const raidTeam=['Refithea','Diana','Helena','Granadair','Glacia','Nekyndalia','Dalvi']
+const turns=[
+ ['先發召喚，保住首輪','Diana_3 Refithea_3 Helena_1 Diana_1 Granadair_1 Glacia Nekyndalia Dalvi ET','魔法革新者是先發。頂尖偶像先回費兼減傷，確認黛安娜的十字光環覆蓋雙主攻。'],
+ ['掛標記，避開消除增益','Refithea_2 Diana Granadair Helena_2 ET Glacia_3 Nekyndalia_1 Dalvi','T3 起王有一次全身風屬性脆弱 100%，持續 8 回合，被命中的隊員會掉增益。看紅格保護達非和黛安娜。天守留鏈，致命之眼標記弱點。'],
+ ['木乃伊試傷害','Helena_1 Refithea_1 Granadair_1 Diana Glacia ET Dalvi Nekyndalia_2','確認標記還在才用殘破木乃伊。若已接近半血，木乃伊改普攻，避免提前狂暴。達非繼續普攻。'],
+ ['存 SP，等護盾判定','Refithea_2 Helena_2 Diana Granadair ET Glacia_2 Nekyndalia Dalvi','T7 起的一次性條件技會讓帶持續傷害的部位獲得 20 回合、90% 屏障。這輪先不用暑假或明月，等王判定完。'],
+ ['第一次暑假','Helena_1 Refithea_2 Diana_1 Granadair_1 ET Glacia_3 Nekyndalia_1 Dalvi_2','確認護盾條件技已消耗才開暑假，否則先普攻。重新掛標記，暑假四段打同一弱點，目標是本輪後仍高於半血。'],
+ ['召喚蘭斯洛特，壓到半血','Lake Refithea_2 Granadair_1 Diana ET Glacia_2 Nekyndalia_2 Helena_3 Dalvi','充能滿才叫蘭斯洛特。先回費、重置冷卻。葛洛堤女王若仍在冷卻就改普攻。木乃伊壓血，客棧暖陽後緊接達非普攻，保留增強到 T15。理想落點為 31～50%。'],
+ ['處理機雷，補第二輪出血','Break Refithea_1 Helena_2 Granadair_2 Diana ET Glacia_3 Nekyndalia_1 Dalvi_2','看到機雷預約才用制動。貪婪之星補爆傷，B 級偶像補魔法力和致命率，淨化巫女增傷。重新標記，暑假再次覆蓋原弱點。若已能擊殺且不追超殺，直接收掉。'],
+ ['木乃伊先打，詭計戀人最後','Rush Helena_1 Refithea_2 Granadair_1 Diana ET Glacia_2 Nekyndalia_2+2 Dalvi_3+2','蘭斯洛特九連擊起手。確認弱點同時有標記與出血，木乃伊開二階，最後用詭計戀人二階結算。SP 不夠先關木乃伊爆發，再把糾察隊改普攻。']
+]
+const raidNames={ET:'增幅器 ET001',Lake:'蘭斯洛特・回復與重置',Break:'蘭斯洛特・制動',Rush:'蘭斯洛特・九連擊'}
+function raidStep(k){
+ const [i,b]=k.split('+'),v=by[i]
+ if(v){const sp=+v.lv[5].SP-v.pot.filter(p=>/SP消耗量?減少1/.test(p[1])).length+v.burst.slice(0,Number(b)||0).reduce((s,a)=>s+a[1],0)
+ return {id:i,name:v.name+'・'+v.title+(b?' 爆發'+b:''),sp,gain:({Helena_1:6,Refithea_1:5})[i]||0}}
+ if(raidNames[i])return {name:raidNames[i],sp:i==='ET'?1:0,gain:i==='Lake'?25:0}
+ return {name:group(i)[0].name+'・普攻',sp:0,gain:1}
+}
+const raidActions=turns.map(t=>t[1].split(' ').map(raidStep))
+let regen=5,manualSP={},amp=true
+function raidPlan(){
+ let bank=15
+ return raidActions.map((moves,j)=>{
+ const start=manualSP[j]??bank;let sp=start,short='',out=0
+ const path=moves.filter(a=>amp||a.id!=='Diana_3'&&a.name!==raidNames.ET).map(a=>{
+ if(sp<a.sp&&!short)short=a.name
+ out+=a.sp;sp=Math.min(30,sp-a.sp+a.gain);return {...a,left:sp}})
+ bank=Math.max(0,Math.min(30,sp+regen))
+ return {start,sp,short,out,path}
+ })
+}
+function raidCalc(){
+ $('#raidTurns').innerHTML=raidPlan().map(({start,sp,short,out,path},j)=>'<section class="panel"><h3><span class="gold">T'+(2*j+1)+'</span>　'+turns[j][0]+'</h3><p>'+turns[j][2]+'</p><div class="flow spacer"><label>起手 SP　<input type="number" min="0" max="30" value="'+start+'" onchange="manualSP['+j+']=Math.min(30,Math.max(0,Math.floor(+this.value)));raidCalc()"></label><small>總耗 '+out+'　·　'+(short?'缺 SP，先檢查 '+short:'行動後剩 '+sp+' SP')+(manualSP[j]!=null?'　手動值':'')+'</small></div><ol>'+path.map(a=>'<li><div class="row between"><span>'+a.name+'</span><small>'+(a.sp?'−'+a.sp:'0')+(a.gain?' ＋'+a.gain:'')+'　餘 '+a.left+'</small></div></li>').join('')+'</ol></section>').join('')
+}
+function raid(){
+ const needed=uniq(raidActions.flat().map(a=>a.id).filter(Boolean))
+ const lineup=raidTeam.map(c=>'<div class="flow switch">'+needed.filter(i=>by[i].ch===c).map(i=>btn(pic(i)+by[i].name+'・'+by[i].title+(has(by[i])?' +'+level(by[i]):''),"detail('"+i+"')",has(by[i])?'active':'')).join('')+'</div>').join('')
+ const boards=[['T1 常態','葛拉娜德','空','涅肯達莉亞','達非','芮彼泰雅','黛安娜','克蕾西亞','增幅器','海倫娜'],['T3 避消除','葛拉娜德','黛安娜','空','增幅器','芮彼泰雅','涅肯達莉亞','克蕾西亞','達非','海倫娜']].map(a=>'<div><h4>'+a[0]+'</h4><div class="board">'+a.slice(1).map(n=>'<span>'+n+'</span>').join('')+'</div></div>').join('')
+ const codes=[['GR8VMKBDUV','出頭鳥丶 · 15T 雙輸出','達非、殘破木乃伊二階爆發，芮彼泰雅三階，其他輔助要求高。'],['GR348CLK9E','月下小城 · 15T 高配','木乃伊三階爆發，適合雙主攻高練度。'],['GRCGHXQMKX','元太 · 19T 單達非','可借達非，需雙服裝 +5、專裝和高練輔助。不可直接將上述雙輸出軸拖至 19T。']].map(([code,n,t])=>'<h4>'+n+'</h4><p>'+t+'</p>'+btn(ic('copy')+code,"copyCode('"+code+"')",'copy')).join('')
+ const sources=[['繁中公告與已知問題',dburl+'game-news'],['GameKee · 水會戰配裝與戰術碼','https://www.gamekee.com/zsca2/740879.html'],['GameWith · 當期王機制與提爾站位參考','https://gamewith.jp/browndust2/540554'],['GameKee · 公會戰基本規則','https://www.gamekee.com/zsca2/635230.html'],['BD2DB · 技能數據',dburl+'costumes'],['BD2 Guide · SP 設定範例','https://browndust2meta.com/guides/guild-raid/'],['Gacha.gg · SP 基準','https://www.gacha.gg/brown-dust-2/mechanics']].map(link).join('')
+ main.innerHTML=title('水屬性亞克・帕爾拉斯','第 17 季公會聯合戰　2026/12/17 至 12/23 22:59（台灣）')+`
+ <div class="stack raid"><section class="panel"><h3>風魔法雙輸出 · 15T 手動試排</h3><p>以達非收尾、涅肯達莉亞打標記。目標是 T11 進半血、T13 處理機雷、T15 結算出血。以下為本站推演，尚未在遊戲內驗證，沒有對應的匯入碼。請先在能存活的難度試跑。</p>
+ <div class="flow spacer"><button class="primary" onclick="$('#raidTurns').scrollIntoView()">逐回合順序</button><button onclick="$('#raidCodes').scrollIntoView()">社群戰術碼</button></div><h4>七人服裝檢查</h4><p class="sub">點服裝可查技能、登記持有。以 +5、減費、縮冷卻及範圍潛能全開推算。未登記不代表沒有。</p>
+ ${lineup}
+ <p>借角優先補缺少的主攻服裝組。先確認達非有暑假與詭計戀人，涅肯達莉亞有致命之眼和殘破木乃伊。兩人收尾服裝預算各含二階爆發。防具先朝物防 90% 配，克蕾西亞補生命，達非專裝注意物防詞條。</p></section>
+ <section class="panel"><h3>起手站位 · 敵人在上方</h3><p>中央九格示意。T3 換位保護黛安娜與達非，其他回合依紅格移動。這是起手建議，王預覽與實際命中格優先。</p><div class="boards">${boards}</div>
+ <p>施放未知的探究者時，讓兩位輸出和黛安娜在同一橫排或直列，芮彼泰雅留中間。若天守沒覆蓋弱點，調克蕾西亞到弱點正前方。涅肯達莉亞的標記打直線，達非跳過前排打九宮格，T9 起優先讓兩人打同一弱點。</p></section>
+ <section class="panel"><h3>SP 試算</h3><p>開局 15，上限 30。按順序扣技能與爆發，再計普攻、頂尖偶像、貪婪之星及蘭斯洛特回復。暫不計水上精靈減費、女王持續回費、敵方效果。兩次我方行動間的自然回復請依關卡設定選擇。若畫面不同，直接改該回合起手值。</p>
+ <div class="flow spacer"><label>每輪回復 <select onchange="regen=+this.value;raidCalc()">${[5,6,0].map(x=>'<option '+(regen===x?'selected':'')+'>'+x+'</option>').join('')}</select></label><label><input type="checkbox" ${amp?'checked':''} onchange="amp=this.checked;raidCalc()"> 計入魔法革新者與增幅器</label><button onclick="manualSP={};raidCalc()">清除手動值</button></div>
+ <p class="sub">蘭斯洛特需充滿才能用。湖之加護暫按回復 25 計，若行動順序或技能等級不同請修正。增幅器若被打掉，後續略過該動。遇到 SP 異常請從頭重打，勿利用回合回溯減費。</p></section>
+ <div class="stack" id="raidTurns"></div>
+ <section class="panel prose"><h3>沒對上血線時怎麼改</h3>
+ <h4>T7 後還沒看到護盾判定</h4><p>先不打出血。確認條件技已消耗，再讓暑假出手。若拖後兩回合，整套收尾也先往後移。</p>
+ <h4>王提前或延後進入 50%</h4><p>水壓招式預約機雷後，下一次我方行動就是處理窗口。若能在機雷前壓到 30% 以下，依本期攻略可觸發 3 回合制動與 200% 脆弱，否則讓蘭斯洛特制動取消預約。兩者別當成會疊加。T11 還沒到半血就先別叫蘭斯洛特，把 T11～15 延至 T13～17，重看增益及冷卻。T19 起有即死風險。</p>
+ <h4>T15 詭計戀人沒傷害</h4><p>先點選被打的部位看出血層數。出血和標記是兩種狀態，連鎖高也不能替代出血。沒有出血就先用可用的暑假補，或讓木乃伊收尾。別在收尾前先用詭計戀人清掉出血。</p></section>
+ <section class="panel prose" id="raidCodes"><h3>GameKee 社群實戰碼 · 獨立打法</h3><p>以下為 Lv.15 原作者配置，與上面的自排軸不同。匯入後按原作者站位與順序打，先比對爆發和潛能。</p>${codes}<h4>資料核對</h4>${sources}</section></div>`
+ raidCalc()
+}
+addEventListener('hashchange',route);route();if(fail)toast('本機儲存無法使用，請匯出備份')
