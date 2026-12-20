@@ -1,4 +1,4 @@
-const raidLink='<a class="notice" href="#raid"><strong>'+ic('swords')+'第 17 季公會戰</strong><i></i><b>亞克・帕爾拉斯｜不借角 15T 站位、排軸與 SP 試算</b><time>12/23 22:59 止</time>'+ic('chevron-right')+'</a>'
+const raidLink='<a class="notice" href="#raid"><strong>'+ic('swords')+'第 17 季公會戰</strong><i></i><b>亞克・帕爾拉斯｜T1～T15 全回合站位與 SP 試算</b><time>12/23 22:59 止</time>'+ic('chevron-right')+'</a>'
 const raidTeam=['Refithea','Diana','Helena','Granadair','Glacia','Nekyndalia','Dalvi']
 const baseTurns=[
  ['先發召喚，保住首輪','Diana_3 Refithea_3 Helena_1 Diana_1 Granadair_1 Glacia Nekyndalia Dalvi ET','魔法革新者是先發。頂尖偶像先回費兼減傷，確認黛安娜的十字光環覆蓋雙主攻。'],
@@ -99,7 +99,44 @@ function raidBoard(j){
  <small>點兩格交換，可移到空格。金框表示本輪換位。僅檢查範圍，未模擬紅格或增益時間。</small>
  <div class="flow spacer">${j?'<button onclick="setRaidBoard('+j+',true)">沿用上一輪</button>':''}<button onclick="setRaidBoard(${j},false)">還原本輪</button></div></div></div>`
 }
+const raidDefenseNotes=[
+ ['首輪承傷','確認兩位主攻能活過第一擊。若有人倒下，重排 T1，先讓主攻離開紅格。'],
+ ['檢查消除增益','查看達非和黛安娜身上的增益。若被消除，回頭調整 T3 位置，下一次出手前確認光環。'],
+ ['預備護盾判定','核對王身上有沒有持續傷害。T7 先保留暑假，不要提早掛出血。'],
+ ['確認護盾狀態','確認一次性條件技已消耗，預定弱點沒有 90% 屏障，再進 T9 疊出血。'],
+ ['確認半血與充能','檢查蘭斯洛特充能和狂暴狀態。若已經預約機雷，下一輪先處理機雷。'],
+ ['確認水壓機雷','看王的預約圖示和剩餘血量。若機雷前無法壓到 30% 以下，T13 優先考慮制動。'],
+ ['確認制動與出血','若王已制動，這輪可能不會攻擊。確認弱點的出血、標記和脆弱是否仍在，再接 T15。']
+]
+const raidRed=raidDefenseNotes.map(()=>new Set())
+function defenseGrid(j){
+ const red=raidRed[j],pos=raidSlots[j],t=j*2+2
+ const units=pos.map((n,k)=>amp||k!==7?raidLabels[k]:'')
+ const hit=units.filter((u,k)=>u&&red.has(pos[k]))
+ const grid=Array.from({length:25},(_,n)=>{
+  const k=pos.indexOf(n),unit=units[k],key='ABCDE'[n%5]+(Math.floor(n/5)+1)
+  const portrait=unit&&k!==7?pic(raidPiece[k]+'_1','defPortrait'):''
+  return `<button type="button" aria-label="${key} ${unit||'空格'}" aria-pressed="${red.has(n)}" onclick="markRaidRed(${j},${n})">${portrait}<span>${unit||key}</span></button>`
+ }).join('')
+ return `<div class="defLayout"><div style="width:100%;max-width:365px;margin:auto;text-align:center"><div class="gold">▲ 敵方 · 前排 1</div><div class="defGrid">${grid}</div><small>後排 5　·　左至右 A–E</small></div>
+ <div><h4>沿用 T${t-1} 結束時的站位</h4><p>${raidDefenseNotes[j][1]}</p>
+ <p aria-live="polite" class="gold">${red.size?'紅格內角色 · '+(hit.join('、')||'無'):'尚未標記攻擊範圍'}</p>
+ <small>照遊戲預覽點選紅格，再點取消。紅格由你標記，王的實際目標依戰況而定。</small>
+ <div class="flow spacer"><button onclick="markRaidRed(${j},-1)">清空紅格</button><button onclick="document.getElementById('formation${j}').scrollIntoView({block:'center'})">調整 T${t-1} 站位</button><button onclick="document.getElementById('formation${j+1}').scrollIntoView({block:'center'})">前往 T${t+1}</button></div></div></div>`
+}
+function markRaidRed(j,n){
+ const red=raidRed[j]
+ if(n<0)red.clear()
+ else if(red.has(n))red.delete(n)
+ else red.add(n)
+ document.getElementById('defense'+j).innerHTML=defenseGrid(j)
+}
+function defensePanel(j){
+ return j>=7?'':`<section class="panel"><h3><span style="color:#ffa69b">T${2*j+2}　敵方</span>　${raidDefenseNotes[j][0]}</h3><div id="defense${j}">${defenseGrid(j)}</div></section>`
+}
 function refreshRaidBoard(j){
+ const def=document.getElementById('defense'+j)
+ if(j<7&&def)def.innerHTML=defenseGrid(j)
  const box=document.getElementById('formation'+j)
  if(box)box.innerHTML=raidBoard(j)
 }
@@ -133,7 +170,7 @@ function raidCalc(){
  const summary=document.getElementById('raidSummary')
  if(summary)summary.innerHTML=plan.map((r,i)=>'<button onclick="document.getElementById(&quot;turn'+i+'&quot;).scrollIntoView({block:&quot;center&quot;})">T'+(i*2+1)+'　'+(r.short?'缺 SP':r.start+' → '+r.sp)+'</button>').join('')
 
- $('#raidTurns').innerHTML=plan.map(({start,sp,short,out,path},j)=>'<section class="panel" id="turn'+j+'"><h3><span class="gold">T'+(2*j+1)+'</span>　'+turns[j][0]+'</h3><p>'+turns[j][2]+'</p><div id="formation'+j+'">'+raidBoard(j)+'</div><div class="flow spacer"><label>起手 SP　<input type="number" min="0" max="30" value="'+start+'" onchange="manualSP['+j+']=Math.min(30,Math.max(0,Math.floor(+this.value)));raidCalc()"></label><small>總耗 '+out+'　·　'+(short?'缺 SP，先檢查 '+short:'行動後剩 '+sp+' SP')+(manualSP[j]!=null?'　手動值':'')+'</small></div><ol>'+path.map(a=>'<li><div class="row between"><span>'+a.name+'</span><small>'+(a.sp?'−'+a.sp:'0')+(a.gain?' ＋'+a.gain:'')+'　餘 '+a.left+'</small></div></li>').join('')+'</ol></section>').join('')
+ $('#raidTurns').innerHTML=plan.map(({start,sp,short,out,path},j)=>'<section class="panel" id="turn'+j+'"><h3><span class="gold">T'+(2*j+1)+'</span>　'+turns[j][0]+'</h3><p>'+turns[j][2]+'</p><div id="formation'+j+'">'+raidBoard(j)+'</div><div class="flow spacer"><label>起手 SP　<input type="number" min="0" max="30" value="'+start+'" onchange="manualSP['+j+']=Math.min(30,Math.max(0,Math.floor(+this.value)));raidCalc()"></label><small>總耗 '+out+'　·　'+(short?'缺 SP，先檢查 '+short:'行動後剩 '+sp+' SP')+(manualSP[j]!=null?'　手動值':'')+'</small></div><ol>'+path.map(a=>'<li><div class="row between"><span>'+a.name+'</span><small>'+(a.sp?'−'+a.sp:'0')+(a.gain?' ＋'+a.gain:'')+'　餘 '+a.left+'</small></div></li>').join('')+'</ol></section>'+defensePanel(j)).join('')
 }
 function raid(){
  buildSchedule()
@@ -148,8 +185,17 @@ function raid(){
  <div class="flow spacer"><button class="primary" onclick="$('#raidTurns').scrollIntoView()">站位與出手順序</button><button onclick="$('#raidCodes').scrollIntoView()">社群戰術碼</button></div><h4>七人服裝檢查</h4><p class="sub">點服裝可查技能、登記持有。以 +5、減費、縮冷卻及範圍潛能全開推算。未登記不代表沒有。</p>
  ${lineup}
  <p>${solo?"全程使用自己的七人，先保留現有裝備。好感度提供的致命率不用調整。":"借角優先補缺少的主攻服裝組。"}先確認達非有暑假與詭計戀人，涅肯達莉亞有致命之眼和殘破木乃伊。兩人收尾服裝預算各含二階爆發。社群參考配置為物防 90%。物防較低時，先避紅格並確認芮彼減傷光環覆蓋主攻，克蕾西亞優先承傷。</p></section>
- <section class="panel"><h3>逐回合站位 · 5 × 5</h3><p>下方每一回合都有可換位的棋盤。以中列弱點及範圍潛能全開為假設，請按遊戲紅格和技能預覽調整。這是本站試排，並非社群戰術碼的實戰站位。換位只在本頁暫存，不會改動遊戲。</p>
- <div class="flow spacer">${turns.map((_,j)=>`<button onclick="document.getElementById('formation${j}').scrollIntoView({block:'center'})">T${2*j+1}</button>`).join('')}</div></section>
+ <style>
+.defLayout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:18px;align-items:center;margin:16px 0}
+.defGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0}
+.defGrid button{display:grid;place-items:center;position:relative;aspect-ratio:1;width:100%;min-width:0;min-height:0;overflow:hidden;padding:0;background:#111d30;color:#a6b8d0;font-size:11px;border-radius:6px}
+.defGrid .defPortrait{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.defGrid img+span{position:absolute;bottom:0;left:0;right:0;color:white;line-height:16px;background:#091326df}
+.defGrid button[aria-pressed=true]{border:2px solid #ff8579;background:#842b36;color:white}
+.defGrid button[aria-pressed=true] img{opacity:.58}
+</style>
+<section class="panel"><h3>T1～T15 全回合站位 · 5 × 5</h3><p>奇數回合可調整我方位置，偶數回合自動沿用前一輪配置，可對照遊戲手動標記敵方紅格。預設弱點在中列、範圍潛能全開。全套為本站試排，換位和紅格僅在本頁暫存。</p>
+ <div class="flow spacer">${Array.from({length:15},(_,i)=>`<button style="color:${i%2?'#ffa69b':'var(--gold)'}" onclick="document.getElementById('${i%2?'defense':'formation'}${Math.floor(i/2)}').scrollIntoView({block:'center'})">T${i+1} ${i%2?'敵':'我'}</button>`).join('')}</div></section>
  ${solo?`<section class="panel"><h3>血線判斷 · 王剩餘 HP</h3>
  <div class="flow spacer">${[9,11,13].map(t=>'<label>T'+t+' <input type="number" min="0" max="100" step="any" id="boss'+t+'" placeholder="剩餘" oninput="raidHint()"> %</label>').join('')}</div>
  <p class="gold" id="raidHint" aria-live="polite">輸入最近一次王的剩餘血量，查看下一步。</p>
