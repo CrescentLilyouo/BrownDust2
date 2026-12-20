@@ -1,4 +1,4 @@
-const raidLink='<a class="notice" href="#raid"><strong>'+ic('swords')+'第 17 季公會戰</strong><i></i><b>亞克・帕爾拉斯｜不借角 15T 排軸與 SP 試算</b><time>12/23 22:59 止</time>'+ic('chevron-right')+'</a>'
+const raidLink='<a class="notice" href="#raid"><strong>'+ic('swords')+'第 17 季公會戰</strong><i></i><b>亞克・帕爾拉斯｜不借角 15T 站位、排軸與 SP 試算</b><time>12/23 22:59 止</time>'+ic('chevron-right')+'</a>'
 const raidTeam=['Refithea','Diana','Helena','Granadair','Glacia','Nekyndalia','Dalvi']
 const baseTurns=[
  ['先發召喚，保住首輪','Diana_3 Refithea_3 Helena_1 Diana_1 Granadair_1 Glacia Nekyndalia Dalvi ET','魔法革新者是先發。頂尖偶像先回費兼減傷，確認黛安娜的十字光環覆蓋雙主攻。'],
@@ -60,30 +60,96 @@ function raidPlan(){
  return {start,sp,short,out,path}
  })
 }
+const raidPiece=['Refithea','Diana','Helena','Granadair','Glacia','Nekyndalia','Dalvi','ET']
+const raidLabels=['芮彼','黛安娜','海倫娜','葛拉','克蕾','涅肯','達非','增幅器']
+const raidBase=[11,12,16,8,2,7,17,13]
+const raidShift=[10,11,15,7,1,6,16,12]
+const raidNotes=[
+ '讓克蕾西亞在前，兩位主攻分站黛安娜前後。增幅器以實際召喚位置為準。',
+ '示範整組向左移一列避開消除增益。若左側亮紅格，改向右移或留在原位。',
+ '回到弱點所在列。先確認涅肯的木乃伊範圍有碰到標記。',
+ '先避開致命紅格，達非保持普攻，等王完成護盾判定。',
+ '讓致命之眼的直線穿過弱點，再確認暑假的九宮格也打到同一格。',
+ '木乃伊對準標記，達非留在雙光環內。暖陽指定看行動順序，不用和海倫娜相鄰。',
+ '確認天守、標記和暑假都涵蓋原弱點。若換列，連同光環中心一起調整。',
+ '確認詭計戀人的落點有出血，木乃伊同時命中標記。收尾前再確認兩位主攻都有增益。'
+]
+const raidSlots=Array.from({length:8},(_,i)=>[...(i===1?raidShift:raidBase)])
+let pickedCell=null
+function raidBoard(j){
+ const pos=raidSlots[j],prev=raidSlots[j-1],col=n=>n%5,row=n=>Math.floor(n/5)
+ const cellName=n=>'ABCDE'[col(n)]+(row(n)+1)
+ const warn=[]
+ for(const k of [5,6]){
+  if(row(pos[k])!==row(pos[1])&&col(pos[k])!==col(pos[1]))warn.push(raidLabels[k]+'離開黛安娜十字')
+  if(Math.max(Math.abs(row(pos[k])-row(pos[0])),Math.abs(col(pos[k])-col(pos[0])))>1)warn.push(raidLabels[k]+'離開芮彼九宮格')
+ }
+ const moves=pos.flatMap((n,k)=>prev&&prev[k]!==n&&(amp||k!==7)?[raidLabels[k]+' '+cellName(prev[k])+'→'+cellName(n)]:[])
+ const cells=Array.from({length:25},(_,n)=>{
+  const k=pos.indexOf(n),who=raidPiece[k],active=pickedCell===25*j+n
+  const id=who&&who!=='ET'&&(raidActions[j].find(a=>a.id&&by[a.id].ch===who)?.id||who+'_1')
+  const unit=k<0||(!amp&&k===7)?'':raidLabels[k]
+  const moved=unit&&prev&&prev[k]!==n
+  return '<button type="button" aria-pressed="'+active+'" aria-label="'+cellName(n)+' '+(unit||'空格')+'" onclick="swapRaid('+j+','+n+')" style="position:relative;display:grid;place-items:center;padding:0;min-width:0;min-height:0;aspect-ratio:1;width:100%;overflow:hidden;border-radius:6px;background:'+(active?'#976629':unit?'#263956':'#111d30')+';border:1px solid '+(active?'white':moved?'var(--gold)':'var(--line)')+'">'+(unit?(id?'<img src="p/'+id+'.webp" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">':'ET')+'<span style="position:absolute;bottom:0;left:0;right:0;background:#091326df;color:white;font-size:11px;line-height:16px">'+unit+'</span>':'<small style="font-size:11px">'+cellName(n)+'</small>')+'</button>'
+ }).join('')
+ return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:18px;align-items:center;margin:16px 0">
+ <div style="width:100%;max-width:365px;margin:auto;text-align:center"><div class="gold">▲ 敵方 · 前排 1</div><div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:8px 0">${cells}</div><small>後排 5　·　左至右 A–E</small></div>
+ <div><h4>T${2*j+1} 站位建議</h4><p>${raidNotes[j]}</p><p class="gold">${j?moves.join('、')||'沿用上一輪站位':'起手配置 · 假設弱點在中列'}</p>
+ <p aria-live="polite">${warn.join('、')||'雙主攻都在十字與九宮格內'}</p>
+ <small>點兩格交換，可移到空格。金框表示本輪換位。僅檢查範圍，未模擬紅格或增益時間。</small>
+ <div class="flow spacer">${j?'<button onclick="setRaidBoard('+j+',true)">沿用上一輪</button>':''}<button onclick="setRaidBoard(${j},false)">還原本輪</button></div></div></div>`
+}
+function refreshRaidBoard(j){
+ const box=document.getElementById('formation'+j)
+ if(box)box.innerHTML=raidBoard(j)
+}
+function setRaidBoard(j,copy){
+ const old=pickedCell
+ pickedCell=null
+ raidSlots[j]=[...(copy?raidSlots[j-1]:j===1?raidShift:raidBase)]
+ if(old!==null)refreshRaidBoard(Math.floor(old/25))
+ refreshRaidBoard(j)
+ if(j<7)refreshRaidBoard(j+1)
+}
+function swapRaid(j,n){
+ const old=pickedCell
+ if(old===null||Math.floor(old/25)!==j){
+  pickedCell=j*25+n
+  if(old!==null)refreshRaidBoard(Math.floor(old/25))
+ }else{
+  const a=raidSlots[j],x=a.indexOf(old%25),y=a.indexOf(n)
+  if(x>=0)a[x]=n
+  if(y>=0)a[y]=old%25
+  pickedCell=null
+  if(j<7)refreshRaidBoard(j+1)
+ }
+ refreshRaidBoard(j)
+}
+
 function raidCalc(){
+ pickedCell=null
  buildSchedule()
  const plan=raidPlan()
  const summary=document.getElementById('raidSummary')
  if(summary)summary.innerHTML=plan.map((r,i)=>'<button onclick="document.getElementById(&quot;turn'+i+'&quot;).scrollIntoView({block:&quot;center&quot;})">T'+(i*2+1)+'　'+(r.short?'缺 SP':r.start+' → '+r.sp)+'</button>').join('')
 
- $('#raidTurns').innerHTML=plan.map(({start,sp,short,out,path},j)=>'<section class="panel" id="turn'+j+'"><h3><span class="gold">T'+(2*j+1)+'</span>　'+turns[j][0]+'</h3><p>'+turns[j][2]+'</p><div class="flow spacer"><label>起手 SP　<input type="number" min="0" max="30" value="'+start+'" onchange="manualSP['+j+']=Math.min(30,Math.max(0,Math.floor(+this.value)));raidCalc()"></label><small>總耗 '+out+'　·　'+(short?'缺 SP，先檢查 '+short:'行動後剩 '+sp+' SP')+(manualSP[j]!=null?'　手動值':'')+'</small></div><ol>'+path.map(a=>'<li><div class="row between"><span>'+a.name+'</span><small>'+(a.sp?'−'+a.sp:'0')+(a.gain?' ＋'+a.gain:'')+'　餘 '+a.left+'</small></div></li>').join('')+'</ol></section>').join('')
+ $('#raidTurns').innerHTML=plan.map(({start,sp,short,out,path},j)=>'<section class="panel" id="turn'+j+'"><h3><span class="gold">T'+(2*j+1)+'</span>　'+turns[j][0]+'</h3><p>'+turns[j][2]+'</p><div id="formation'+j+'">'+raidBoard(j)+'</div><div class="flow spacer"><label>起手 SP　<input type="number" min="0" max="30" value="'+start+'" onchange="manualSP['+j+']=Math.min(30,Math.max(0,Math.floor(+this.value)));raidCalc()"></label><small>總耗 '+out+'　·　'+(short?'缺 SP，先檢查 '+short:'行動後剩 '+sp+' SP')+(manualSP[j]!=null?'　手動值':'')+'</small></div><ol>'+path.map(a=>'<li><div class="row between"><span>'+a.name+'</span><small>'+(a.sp?'−'+a.sp:'0')+(a.gain?' ＋'+a.gain:'')+'　餘 '+a.left+'</small></div></li>').join('')+'</ol></section>').join('')
 }
 function raid(){
  buildSchedule()
  const needed=uniq(raidActions.flat().map(a=>a.id).filter(Boolean))
  const lineup=raidTeam.map(c=>'<div class="flow switch">'+needed.filter(i=>by[i].ch===c).map(i=>btn(pic(i)+by[i].name+'・'+by[i].title+(has(by[i])?' +'+level(by[i]):''),"detail('"+i+"')",has(by[i])?'active':'')).join('')+'</div>').join('')
- const boards=[['T1 常態','葛拉娜德','空','涅肯達莉亞','達非','芮彼泰雅','黛安娜','克蕾西亞','增幅器','海倫娜'],['T3 避消除','葛拉娜德','黛安娜','空','增幅器','芮彼泰雅','涅肯達莉亞','克蕾西亞','達非','海倫娜']].map(a=>'<div><h4>'+a[0]+'</h4><div class="board">'+a.slice(1).map(n=>'<span>'+n+'</span>').join('')+'</div></div>').join('')
  const codes=[['GR8VMKBDUV','出頭鳥丶 · 15T 雙輸出','達非、殘破木乃伊二階爆發，芮彼泰雅三階，其他輔助要求高。'],['GR348CLK9E','月下小城 · 15T 高配','木乃伊三階爆發，適合雙主攻高練度。'],['GRCGHXQMKX','元太 · 19T 單達非','可借達非，需雙服裝 +5、專裝和高練輔助。不可直接將上述雙輸出軸拖至 19T。']].map(([code,n,t])=>'<h4>'+n+'</h4><p>'+t+'</p>'+btn(ic('copy')+code,"copyCode('"+code+"')",'copy')).join('')
  const sources=[['繁中公告與已知問題',dburl+'game-news'],['GameKee · 水會戰配裝與戰術碼','https://www.gamekee.com/zsca2/740879.html'],['GameWith · 當期王機制與提爾站位參考','https://gamewith.jp/browndust2/540554'],['GameKee · 公會戰基本規則','https://www.gamekee.com/zsca2/635230.html'],['BD2DB · 技能數據',dburl+'costumes'],['BD2 Guide · SP 設定範例','https://browndust2meta.com/guides/guild-raid/'],['Gacha.gg · SP 基準','https://www.gacha.gg/brown-dust-2/mechanics']].map(link).join('')
  main.innerHTML=title('水屬性亞克・帕爾拉斯','第 17 季公會聯合戰　2026/12/17 至 12/23 22:59（台灣）')+`
  <div class="stack raid"><section class="panel"><h3>Lv.15 風魔法雙輸出 · 15T</h3>
  <div class="flow spacer"><button class="${solo?'primary':''}" aria-pressed="${solo}" onclick="chooseRaid(true)">不借角改良版</button><button class="${solo?'':'primary'}" aria-pressed="${!solo}" onclick="chooseRaid(false)">原版試排</button></div>
  <p class="gold">${solo?'T9 天守二階與致命之眼一階，T13 依血線決定是否制動。':'T9 保留 SP，T13 預排蘭斯洛特制動。'}</p><p>以達非收尾、涅肯達莉亞打標記。目標是 T11 進半血、T13 處理機雷、T15 結算出血。以下為本站推演，尚未在遊戲內驗證，沒有對應的匯入碼。請先在能存活的難度試跑。</p>
- <div class="flow spacer"><button class="primary" onclick="$('#raidTurns').scrollIntoView()">逐回合順序</button><button onclick="$('#raidCodes').scrollIntoView()">社群戰術碼</button></div><h4>七人服裝檢查</h4><p class="sub">點服裝可查技能、登記持有。以 +5、減費、縮冷卻及範圍潛能全開推算。未登記不代表沒有。</p>
+ <div class="flow spacer"><button class="primary" onclick="$('#raidTurns').scrollIntoView()">站位與出手順序</button><button onclick="$('#raidCodes').scrollIntoView()">社群戰術碼</button></div><h4>七人服裝檢查</h4><p class="sub">點服裝可查技能、登記持有。以 +5、減費、縮冷卻及範圍潛能全開推算。未登記不代表沒有。</p>
  ${lineup}
  <p>${solo?"全程使用自己的七人，先保留現有裝備。好感度提供的致命率不用調整。":"借角優先補缺少的主攻服裝組。"}先確認達非有暑假與詭計戀人，涅肯達莉亞有致命之眼和殘破木乃伊。兩人收尾服裝預算各含二階爆發。社群參考配置為物防 90%。物防較低時，先避紅格並確認芮彼減傷光環覆蓋主攻，克蕾西亞優先承傷。</p></section>
- <section class="panel"><h3>起手站位 · 敵人在上方</h3><p>中央九格示意。T3 換位保護黛安娜與達非，其他回合依紅格移動。這是起手建議，王預覽與實際命中格優先。</p><div class="boards">${boards}</div>
- <p>施放未知的探究者時，讓兩位輸出和黛安娜在同一橫排或直列，芮彼泰雅留中間。若天守沒覆蓋弱點，調克蕾西亞到弱點正前方。涅肯達莉亞的標記打直線，達非跳過前排打九宮格，T9 起優先讓兩人打同一弱點。</p></section>
+ <section class="panel"><h3>逐回合站位 · 5 × 5</h3><p>下方每一回合都有可換位的棋盤。以中列弱點及範圍潛能全開為假設，請按遊戲紅格和技能預覽調整。這是本站試排，並非社群戰術碼的實戰站位。換位只在本頁暫存，不會改動遊戲。</p>
+ <div class="flow spacer">${turns.map((_,j)=>`<button onclick="document.getElementById('formation${j}').scrollIntoView({block:'center'})">T${2*j+1}</button>`).join('')}</div></section>
  ${solo?`<section class="panel"><h3>血線判斷 · 王剩餘 HP</h3>
  <div class="flow spacer">${[9,11,13].map(t=>'<label>T'+t+' <input type="number" min="0" max="100" step="any" id="boss'+t+'" placeholder="剩餘" oninput="raidHint()"> %</label>').join('')}</div>
  <p class="gold" id="raidHint" aria-live="polite">輸入最近一次王的剩餘血量，查看下一步。</p>
