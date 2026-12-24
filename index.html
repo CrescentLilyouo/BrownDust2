@@ -5,11 +5,18 @@
 <title>棕色塵埃 2 攻略站｜冒險手帳</title>
 <meta name="description" content="棕色塵埃 2 繁體中文攻略手帳。查服裝技能、潛能與裝備，用自己的收藏編成隊伍，追蹤活動與攻略。">
 <link rel="stylesheet" href="style.css">
+<style>
+nav a[href="#arena"]{color:var(--gold)}
+@media(min-width:821px) and (max-width:1290px){nav{gap:clamp(12px,1.6vw,20px)}.bar{gap:14px}}
+@media(min-width:821px) and (max-width:950px){nav a{font-size:.9rem}}
+@media(max-width:630px){nav a svg{display:none}}
+@media(max-width:460px){nav{display:grid;grid-template-columns:repeat(3,1fr);height:auto;gap:0 5px;padding:4px 0}nav a{justify-content:center;min-height:38px}nav a.active:after{bottom:0;height:2px}}
+</style>
 <link rel="icon" href="mark.svg">
 <header><div class="wrap bar"><a class="brand" href="#atlas"><img src="mark.svg" alt="">冒險手帳</a><nav></nav><a class="my" href="#mine"></a></div></header>
 <main class="wrap" id="main"></main>
 <footer class="wrap">棕色塵埃 2　·　非官方玩家手帳　<span>遊戲圖像 © NEOWIZ & GAMFS N　</span><a href="#resources">資料來源與更新說明</a></footer>
 <dialog id="modal"><div id="inside"></div></dialog>
 <div id="toast" role="status"></div>
-<script src="icons.js"></script><script src="db.js"></script><script src="gear.js"></script><script src="articles.js"></script><script src="content.js"></script><script src="app.js"></script><script src="raid.js?v=17-all15"></script>
+<script src="icons.js"></script><script src="db.js"></script><script src="gear.js"></script><script src="articles.js"></script><script src="content.js"></script><script src="app.js?v=01eb28a7"></script><script src="raid.js?v=17-all15"></script>
 </html>
