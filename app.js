@@ -154,21 +154,20 @@ async function restore(input){
  }catch{toast('格式錯誤，請選擇手帳匯出的 JSON 備份')}input.value=''
 }
 
-const arenaNotice='<a class="notice" href="#arena"><strong>'+ic('swords')+'黃金競技場 S56</strong><i></i><b>8 人站位圖 · 先後攻順序與庇護</b><time>12/24 – 12/30</time>'+ic('chevron-right')+'</a>'
+const arenaNotice='<a class="notice" href="#arena"><strong>'+ic('swords')+'黃金競技場 S56</strong><i></i><b>8 人站位圖 · 共用出手順序與先後攻庇護</b><time>12/24 – 12/30</time>'+ic('chevron-right')+'</a>'
 function arena56(second=false){
- const team=[
- ['Helena_1','B4',50,'先開全隊減傷。無限 SP 不計回點收益。'],
- ['Mamonir_3','D1',50,'攻擊並取得復活，分擔右路傷害。'],
- ['Lecliss_1','A1',30,'開挑釁與減傷，隔開兩側的承傷點。'],
- ['Scheherazade_4','C2',30,'先解除中路目標的增益，替魯開路。'],
- ['Rou_3','C5',30,'按敵方最大生命力打傷害，兼顧迴避。'],
- ['Yuri_1','E3',30,'右路解除增益，補另一個攻擊角度。'],
- ['Eleaneer_2','A3',30,'左路沉默，對手有言靈祝福時只算傷害。'],
- ['Venaka_2','D4',30,'右路補傷。隊中沒有第二名風屬打手，別高估風脆弱。']]
- const order=(second?[2,0,1,3,4,5,6,7]:[0,1,2,3,4,5,6,7]).map(i=>team[i])
+ const order=[
+ ['Mamonir_3','D1',50,'先打出多段傷害並取得復活。若後攻時被首擊擊倒，復活還未生效。'],
+ ['Helena_1','B4',50,'提供全隊減傷。無限 SP 下，回點不列入收益。'],
+ ['Glacia_1','A1',30,'挑釁、能量防衛與復活。要先行動才有保護，注意對方驅散。'],
+ ['Scheherazade_4','C2',30,'解除命中目標的可移除增益，讓同路的魯接手。'],
+ ['Rou_3','C5',30,'五段按敵方最大生命力計算的物理傷害，並取得迴避。'],
+ ['Yuri_1','E3',30,'另一側解除增益，補物理傷害。'],
+ ['Angelica_1','D4',30,'按敵方最大生命力造成魔法傷害，自帶減傷。請選黑衣版。'],
+ ['Eleaneer_2','A3',30,'左路補傷與沉默。敵方有言靈祝福時，沉默無效。']]
  const cells=Array.from({length:25},(_,i)=>{
  let pos='ABCDE'[i%5]+(1+Math.floor(i/5)),j=order.findIndex(a=>a[1]===pos),off=['B1','E2','A4','D5'].includes(pos)
  return '<div style="text-align:center;border-radius:9px;padding:5px 0;background:'+(off?'#d35b552b':j<0?'#8881':'#bb94352b')+'">'+pos+'<br>'+(off?'❌':j<0?'·':'<img style="display:block;width:78%;max-width:64px;margin:auto" src="p/'+order[j][0]+'.webp" alt="'+by[order[j][0]].name+'"><b>'+'①②③④⑤⑥⑦⑧'[j]+'</b>')+'</div>'
  }).join('')
- main.innerHTML=title('黃金競技場 S56','12/24 – 12/30 · 試排')+'<div class="stack"><section class="panel"><h3>雙前排與雙驅散　'+order.reduce((n,a)=>n+a[2],0)+' / 280 COST</h3><p>隨機先後攻，請分別設定。點選下方按鈕切換出手順位與庇護。</p><div class="row">'+btn('先攻 · 4 點','arena56(false)',second?'':'primary')+btn('後攻 · 7 點','arena56(true)',second?'primary':'')+'</div><h3>'+(second?'後攻｜和諧恩寵 II ② ＋ 聖域恩寵 II ② ＋ 前鋒沉默 ② ＋ 士氣削弱 ①':'先攻｜和諧恩寵 II ② ＋ 言靈祝福 ②')+'</h3><p>'+(second?'先靠庇護減傷。若對手常有沉默免疫，把前鋒沉默換成言靈祝福。':'四屬性觸發和諧恩寵，言靈保護首動。')+'</p></section><section class="panel"><h3>敵方 ↑　數字為我方出手次序</h3><p>A1 是斜盤最高格，往右下到 E1，往左下到 A5。紅叉禁止部署。</p><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:510px;margin:auto">'+cells+'</div></section><section class="panel"><h3>服裝與出手順序</h3>'+order.map(([id,pos,c,n],i)=>'<div class="row spacer">'+pic(id)+'<div style="flex:1"><b>'+(i+1)+' · '+pos+'　'+by[id].title+' '+by[id].name+'　'+c+'</b><div class="sub">'+n+'</div></div></div>').join('')+'</section><section class="panel prose"><h3>看回放調整</h3><p>若馬莫尼勒常在出手前倒下，先把她調到第一順位。若對面挑釁擋住首波，就讓泳池莎赫先於馬莫尼勒行動。無冷卻，後續依存活角色自動行動。</p><p>若後攻常在挑釁前掉人，可把海倫娜調回第一順位，測試先保全隊的效果。</p><p>本季遊戲內費用，未經勝率測試。每週重新確認 COST。</p>'+link(['庇護圖鑑','https://browndust2-db.souseha.com/tw/blessings'])+link(['賽季公告整理','https://v3.gamekee.com/zsca2/739154.html'])+'</section></div>'
+ main.innerHTML=title('黃金競技場 S56','12/24 – 12/30 · 試排')+'<div class="stack"><section class="panel"><h3>雙前排與雙驅散　'+order.reduce((n,a)=>n+a[2],0)+' / 280 COST</h3><p>先後攻共用同一套站位與順序。按鈕只切換庇護建議。</p><div class="row">'+btn('先攻 · 4 點','arena56(false)',second?'':'primary')+btn('後攻 · 7 點','arena56(true)',second?'primary':'')+'</div><h3>'+(second?'後攻｜和諧恩寵 II ② ＋ 聖域恩寵 II ② ＋ 言靈祝福 ② ＋ 集中攻擊的庇護 ①':'先攻｜和諧恩寵 II ② ＋ 言靈祝福 ②')+'</h3><p>'+(second?'聖域保護開局，集中攻擊鎖定敵方第一順位。若常被引去打坦，把最後 1 點改成士氣削弱。':'水、光、暗滿足和諧恩寵的三屬條件，言靈防沉默。')+'</p></section><section class="panel"><h3>敵方 ↑　數字為我方出手次序</h3><p>A1 是斜盤最高格，往右下到 E1，往左下到 A5。紅叉禁止部署。</p><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:510px;margin:auto">'+cells+'</div></section><section class="panel"><h3>服裝與出手順序</h3>'+order.map(([id,pos,c,n],i)=>'<div class="row spacer">'+pic(id)+'<div style="flex:1"><b>'+(i+1)+' · '+pos+'　'+by[id].title+' '+by[id].name+'　'+c+'</b><div class="sub">'+n+'</div></div></div>').join('')+'</section><section class="panel prose"><h3>兩個同費換位</h3><p>殺人娃娃換愛麗絲，保留挑釁並增加護盾與復活。風之舞姬換墮落之星，改用敵人最大生命力計算傷害。和諧恩寵提高馬莫尼勒的傷害基準，魯和安潔莉卡則看敵方血量。</p><h3>看回放調整</h3><p>若後攻馬莫尼勒常在出手前倒下，將她與 D4 安潔莉卡互換位置，維持原順序。若她經常成功出手但隊友在挑釁前陣亡，把愛麗絲提到第二位，海倫娜移到第三位。</p><p>本季遊戲內費用，未經勝率測試。每週重新確認 COST。</p>'+link(['庇護圖鑑','https://browndust2-db.souseha.com/tw/blessings'])+link(['賽季公告整理','https://v3.gamekee.com/zsca2/739154.html'])+'</section></div>'
 }
