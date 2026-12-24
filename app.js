@@ -154,20 +154,85 @@ async function restore(input){
  }catch{toast('格式錯誤，請選擇手帳匯出的 JSON 備份')}input.value=''
 }
 
-const arenaNotice='<a class="notice" href="#arena"><strong>'+ic('swords')+'黃金競技場 S56</strong><i></i><b>8 人站位圖 · 共用出手順序與先後攻庇護</b><time>12/24 – 12/30</time>'+ic('chevron-right')+'</a>'
-function arena56(second=false){
- const order=[
- ['Mamonir_3','D1',50,'先打出多段傷害並取得復活。若後攻時被首擊擊倒，復活還未生效。'],
- ['Helena_1','B4',50,'提供全隊減傷。無限 SP 下，回點不列入收益。'],
- ['Glacia_1','A1',30,'挑釁、能量防衛與復活。要先行動才有保護，注意對方驅散。'],
- ['Scheherazade_4','C2',30,'解除命中目標的可移除增益，讓同路的魯接手。'],
- ['Rou_3','C5',30,'五段按敵方最大生命力計算的物理傷害，並取得迴避。'],
- ['Yuri_1','E3',30,'另一側解除增益，補物理傷害。'],
- ['Angelica_1','D4',30,'按敵方最大生命力造成魔法傷害，自帶減傷。請選黑衣版。'],
- ['Eleaneer_2','A3',30,'左路補傷與沉默。敵方有言靈祝福時，沉默無效。']]
- const cells=Array.from({length:25},(_,i)=>{
- let pos='ABCDE'[i%5]+(1+Math.floor(i/5)),j=order.findIndex(a=>a[1]===pos),off=['B1','E2','A4','D5'].includes(pos)
- return '<div style="text-align:center;border-radius:9px;padding:5px 0;background:'+(off?'#d35b552b':j<0?'#8881':'#bb94352b')+'">'+pos+'<br>'+(off?'❌':j<0?'·':'<img style="display:block;width:78%;max-width:64px;margin:auto" src="p/'+order[j][0]+'.webp" alt="'+by[order[j][0]].name+'"><b>'+'①②③④⑤⑥⑦⑧'[j]+'</b>')+'</div>'
- }).join('')
- main.innerHTML=title('黃金競技場 S56','12/24 – 12/30 · 試排')+'<div class="stack"><section class="panel"><h3>雙前排與雙驅散　'+order.reduce((n,a)=>n+a[2],0)+' / 280 COST</h3><p>先後攻共用同一套站位與順序。按鈕只切換庇護建議。</p><div class="row">'+btn('先攻 · 4 點','arena56(false)',second?'':'primary')+btn('後攻 · 7 點','arena56(true)',second?'primary':'')+'</div><h3>'+(second?'後攻｜和諧恩寵 II ② ＋ 聖域恩寵 II ② ＋ 言靈祝福 ② ＋ 集中攻擊的庇護 ①':'先攻｜和諧恩寵 II ② ＋ 言靈祝福 ②')+'</h3><p>'+(second?'聖域保護開局，集中攻擊鎖定敵方第一順位。若常被引去打坦，把最後 1 點改成士氣削弱。':'水、光、暗滿足和諧恩寵的三屬條件，言靈防沉默。')+'</p></section><section class="panel"><h3>敵方 ↑　數字為我方出手次序</h3><p>A1 是斜盤最高格，往右下到 E1，往左下到 A5。紅叉禁止部署。</p><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:5px;max-width:510px;margin:auto">'+cells+'</div></section><section class="panel"><h3>服裝與出手順序</h3>'+order.map(([id,pos,c,n],i)=>'<div class="row spacer">'+pic(id)+'<div style="flex:1"><b>'+(i+1)+' · '+pos+'　'+by[id].title+' '+by[id].name+'　'+c+'</b><div class="sub">'+n+'</div></div></div>').join('')+'</section><section class="panel prose"><h3>兩個同費換位</h3><p>殺人娃娃換愛麗絲，保留挑釁並增加護盾與復活。風之舞姬換墮落之星，改用敵人最大生命力計算傷害。和諧恩寵提高馬莫尼勒的傷害基準，魯和安潔莉卡則看敵方血量。</p><h3>看回放調整</h3><p>若後攻馬莫尼勒常在出手前倒下，將她與 D4 安潔莉卡互換位置，維持原順序。若她經常成功出手但隊友在挑釁前陣亡，把愛麗絲提到第二位，海倫娜移到第三位。</p><p>本季遊戲內費用，未經勝率測試。每週重新確認 COST。</p>'+link(['庇護圖鑑','https://browndust2-db.souseha.com/tw/blessings'])+link(['賽季公告整理','https://v3.gamekee.com/zsca2/739154.html'])+'</section></div>'
+const arenaNotice='<a class="notice" href="#arena"><strong>'+ic('swords')+'黃金競技場 S56</strong><i></i><b>8 人站位圖 · 五路首擊試算與庇護</b><time>12/24 – 12/30</time>'+ic('chevron-right')+'</a>'
+function arena56(){
+ const lanes='ABCDE', banned=['B1','E2','A4','D5']
+ const units=[
+ ['Mamonir_3','C5','D1',50,'馬莫','從中路起手，讓三角範圍向兩側展開。技能施放後才有復活。'],
+ ['Helena_1','A5','B4',50,'海倫娜','提供全隊減傷。若常在行動前被跳過型攻擊擊倒，檢查 A 路。'],
+ ['Glacia_1','C1','A1',30,'愛麗絲','先擋中路直擊，行動後取得挑釁、護盾和復活。'],
+ ['Scheherazade_4','B3','C2',30,'莎赫','解除命中目標的可移除增益。以 B 路為主，別預設能吃到 15 連鎖。'],
+ ['Rou_3','B5','C5',30,'魯','接在莎赫後方打同一路，依敵人最大生命力造成五段物理傷害。'],
+ ['Yuri_1','A2','E3',30,'尤里','處理 A 路增益。自身增攻後打四段物理傷害。'],
+ ['Angelica_1','D2','D4',30,'安潔','斜線打敵人最大生命力。遇到另一側密集隊形，可與 B3 莎赫對調測試。'],
+ ['Eleaneer_2','E4','A3',30,'艾尼爾','右側十字補傷。對手有言靈祝福時別依賴沉默。']]
+ const modes=['聖誕馬莫','泳池莎赫','十字','九宮格','直線穿透']
+ const points=Array.from({length:25},(_,i)=>lanes[i%5]+(1+Math.floor(i/5)))
+ const coord=(a,b)=>[lanes.indexOf(a[0])-lanes.indexOf(b[0]),a[1]-b[1]]
+ function covers(a,b,k){
+   let [x,y]=coord(a,b),dx=Math.abs(x),dy=Math.abs(y)
+   return [y>=0&&dx+y<=2,dx===dy&&dy<=2,dx+dy<=1,Math.max(dx,dy)<=1,x===0&&y>=0][k]
+ }
+ let old=false,lane=1,mode=0,test=false,second=false
+ const at=(pos,v)=>units.findIndex(u=>u[v?2:1]===pos)
+ function hit(v,i){
+   let anchor=points.find(p=>p[0]===lanes[i]&&at(p,v)>=0)
+   return {anchor,list:points.filter(p=>at(p,v)>=0&&covers(p,anchor,mode))}
+ }
+ main.innerHTML=title('黃金競技場 S56','12/24 – 12/30 · 站位試算')+`
+ <style>
+ .ga56{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+ .ga56 .panel{min-width:0}.ga56 .switch56{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+ .ga56 button{padding:6px 10px}.ga56 button[aria-pressed=true]{background:#f1ce8d;color:#171d29;border-color:#f1ce8d}
+ .ga56 .grid56{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;max-width:525px;margin:auto}
+ .ga56 .sq56{position:relative;border-radius:9px;border:1px solid #364257;background:#101827;text-align:center;width:100%;aspect-ratio:1;overflow:hidden;padding:0;display:block;min-height:0}
+ .ga56 .sq56 img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:radial-gradient(#576989,#253248)}
+ .ga56 .sq56 strong,.ga56 .sq56 small{position:absolute;left:0;top:0;background:#121927dd;color:#bcc8df;font-size:12px;line-height:1.45;padding:0 4px;border-radius:0 0 5px 0}
+ .ga56 .sq56 strong{right:0;left:auto;color:var(--gold);font-size:14px;border-radius:0 0 0 5px}
+ .ga56 .sq56 span{position:absolute;bottom:0;left:0;right:0;font-size:clamp(11px,1.9vw,14px);background:#0c111ce6;color:white;line-height:1.5}
+ .ga56 .blocked{color:#fd9089;background:#341f2a;display:grid;place-items:center;font-size:1.4rem}
+ .ga56 .in56{border-color:#b56c6a;background:#462936}.ga56 .hit56{border:2px solid #ff8580}.ga56 .hit56 span{background:#982f37}
+ .ga56 .pick56{width:100%;justify-content:start;text-align:left;padding:10px 0;border:0;border-radius:0;border-top:1px solid var(--line);background:transparent}
+ .pick56>span{flex:1}.pick56 small{display:block}.pick56 .mini{width:45px}.ga56 p{margin:8px 0}
+ .ga56 .grid56>button:not(.sq56){padding:4px;display:block}.ga56 .grid56 button small{display:block;color:inherit}
+ @media(max-width:860px){.ga56{grid-template-columns:minmax(0,1fr)}}
+ </style>
+ <div class="ga56"><div class="stack"><section class="panel">
+ <div class="row between"><h3 id="gaName"></h3><b class="gold">${units.reduce((n,u)=>n+u[3],0)} / 280 COST</b></div>
+ <div class="switch56" id="gaLayouts"></div>
+ <div class="grid56" id="gaGrid"></div>
+ <p class="sub">敵方在上方。斜盤最高格為 A1，往右下到 E1，往左下到 A5。右上數字為出手順位，點頭像查看技能。</p>
+ <div id="gaModes" class="switch56"></div><div id="gaResult" aria-live="polite"></div>
+ </section><section class="panel"><h3>鬥士的庇護</h3><div class="switch56" id="gaBless"></div><div id="gaBuff"></div></section></div>
+ <div class="stack"><section class="panel"><h3>共用出手順序</h3><p class="sub">先後攻共用一套陣型。點服裝查看技能與爆發，圖鑑預設採用本機收藏等級。</p><div id="gaList"></div></section>
+ <section class="panel prose"><h3>看回放只改一項</h3>
+ <p>若復盤顯示敵人跳過 C1 直擊馬莫，且 E 路安全，把 C5 與 E4 對調試打。代價是馬莫移到側路，三角範圍可能出界。</p>
+ <p>愛麗絲常在挑釁前失去隊友時，先把她和海倫娜的出手順序互換。若對面多為全體攻擊，維持海倫娜第二位。</p>
+ <p>安潔莉卡的斜線以命中目標為中心。五格是技能上限，落在敵方第一排時，朝敵方深處最多延伸兩格。</p>
+ <p class="sub">以上調整以新版為準。依 S56 禁格、服裝費用與技能範圍推演，未經實戰勝率驗證。GameKee 的 S55 配置僅供比較。</p>
+ ${link(['庇護圖鑑','https://browndust2-db.souseha.com/tw/blessings'])}${link(['GameKee 歷季陣容','https://www.gamekee.com/zsca2/684719.html'])}${link(['賽季公告','https://v3.gamekee.com/zsca2/739154.html'])}</section></div></div>`
+ function choice(id,labels,sel,fn){
+  let root=$(id);root.replaceChildren(...labels.map((label,i)=>{let b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',i===sel);b.onclick=()=>{fn(i);render();root.children[i]?.focus({preventScroll:true})};return b}))
+ }
+ function render(){
+  choice('#gaLayouts',['新版','前版'],+old,i=>old=!!i)
+  choice('#gaBless',['先攻 · 4 點','後攻 · 7 點'],+second,i=>second=!!i)
+  $('#gaName').textContent=old?'前版 · 雙側前排':'新版 · 中路掩護'
+  $('#gaBuff').innerHTML='<b class="gold">和諧恩寵 II ② ＋ 言靈祝福 ②</b><p>水、光、暗滿足三屬條件，全隊生命力增加 350%。言靈保護首動免受沉默。</p>'+(second?'<b class="gold">再加聖域恩寵 II ② ＋ 煙幕展開 ①</b><p>聖域的防護罩降低 40% 所受傷害。煙幕讓敵方前兩回合致命率減少 50%、致命傷害減少 300%，保留馬莫的正常選敵。若對手多靠非暴擊物魔攻擊，可改士氣削弱。</p>':'')
+  choice('#gaModes',['只看陣型',...modes],test?mode+1:0,i=>{test=i>0;mode=Math.max(0,i-1)})
+  let {anchor,list}=hit(old,lane), pos=u=>u[old?2:1]
+  let grid=$('#gaGrid')
+  grid.innerHTML=Array.from(lanes,(l,i)=>`<button type="button" data-lane="${i}" aria-pressed="${test&&i===lane}">${l} ↓${test?'<small>'+hit(old,i).list.length+' 人</small>':''}</button>`).join('')+points.map(p=>{
+   let j=at(p,old),bad=banned.includes(p),mark=test&&covers(p,anchor,mode)
+   let cls='sq56'+(bad?' blocked':mark?j<0?' in56':' hit56':''),label='<small>'+p+'</small>'
+   if(j<0)return '<div class="'+cls+'">'+label+(bad?'×':'')+'</div>'
+   let u=units[j]
+   return `<button type="button" class="${cls}" onclick="detail('${u[0]}')">${pic(u[0],'portrait56')}${label}<strong>${j+1}</strong><span>${u[4]}</span></button>`
+  }).join('')
+  grid.querySelectorAll('[data-lane]').forEach(b=>b.onclick=()=>{lane=+b.dataset.lane;test=true;render();grid.children[lane].focus({preventScroll:true})})
+  let count=v=>Array.from(lanes,(_,i)=>hit(v,i).list.length),bound=v=>Math.max(...count(v))
+  $('#gaResult').innerHTML=(test?`<b class="gold">${modes[mode]} · ${lanes[lane]} 路 → ${anchor}</b><p>命中 ${list.length} 人　${list.map(p=>p+' '+units[at(p,old)][4]).join('、')}</p><p>五路中單次最多命中　前版 ${bound(true)} 人 → 新版 ${bound(false)} 人</p>`:'<b class="gold">點上方路線或技能，預覽敵方首擊</b><p>聖誕馬莫與泳池莎赫從五路分別起手，單次最多命中由 3 人降至 2 人。直線穿透仍可能同時打到 C1 和 C5。</p>')+'<small>各路只取最前方目標，紅框為受擊角色。只算開場範圍，不含跳過、集中攻擊、嘲諷、傷害與死亡。直線以貫穿該路為例。</small>'
+  $('#gaList').innerHTML=units.map((u,i)=>`<button class="pick56" onclick="detail('${u[0]}')"><b class="gold">${i+1}</b>${pic(u[0])}<span><b>${pos(u)} · ${by[u[0]].title} ${by[u[0]].name}</b><small>${old?'前版位置，供對照':u[5]}</small></span><b>${u[3]}</b></button>`).join('')
+ }
+ render()
 }
