@@ -1,4 +1,4 @@
-const raidLink='<a class="notice" href="#raid"><strong>'+ic('swords')+'第 17 季公會戰</strong><i></i><b>亞克・帕爾拉斯｜T1～T15 全回合站位與 SP 試算</b><time>12/23 22:59 止</time>'+ic('chevron-right')+'</a>'
+const raidLink='<a class="notice" href="#raid"><strong>'+ic('swords')+'公會戰回顧 · S17</strong><i></i><b>亞克・帕爾拉斯｜T1～T15 全回合站位與 SP 試算</b><time>12/23 22:59 止</time>'+ic('chevron-right')+'</a>'
 const raidTeam=['Refithea','Diana','Helena','Granadair','Glacia','Nekyndalia','Dalvi']
 const baseTurns=[
  ['先發召喚，保住首輪','Diana_3 Refithea_3 Helena_1 Diana_1 Granadair_1 Glacia Nekyndalia Dalvi ET','魔法革新者是先發。頂尖偶像先回費兼減傷，確認黛安娜的十字光環覆蓋雙主攻。'],
@@ -178,8 +178,8 @@ function raid(){
  const lineup=raidTeam.map(c=>'<div class="flow switch">'+needed.filter(i=>by[i].ch===c).map(i=>btn(pic(i)+by[i].name+'・'+by[i].title+(has(by[i])?' +'+level(by[i]):''),"detail('"+i+"')",has(by[i])?'active':'')).join('')+'</div>').join('')
  const codes=[['GR8VMKBDUV','出頭鳥丶 · 15T 雙輸出','達非、殘破木乃伊二階爆發，芮彼泰雅三階，其他輔助要求高。'],['GR348CLK9E','月下小城 · 15T 高配','木乃伊三階爆發，適合雙主攻高練度。'],['GRCGHXQMKX','元太 · 19T 單達非','可借達非，需雙服裝 +5、專裝和高練輔助。不可直接將上述雙輸出軸拖至 19T。']].map(([code,n,t])=>'<h4>'+n+'</h4><p>'+t+'</p>'+btn(ic('copy')+code,"copyCode('"+code+"')",'copy')).join('')
  const sources=[['繁中公告與已知問題',dburl+'game-news'],['GameKee · 水會戰配裝與戰術碼','https://www.gamekee.com/zsca2/740879.html'],['GameWith · 當期王機制與提爾站位參考','https://gamewith.jp/browndust2/540554'],['GameKee · 公會戰基本規則','https://www.gamekee.com/zsca2/635230.html'],['BD2DB · 技能數據',dburl+'costumes'],['BD2 Guide · SP 設定範例','https://browndust2meta.com/guides/guild-raid/'],['Gacha.gg · SP 基準','https://www.gacha.gg/brown-dust-2/mechanics']].map(link).join('')
- main.innerHTML=title('水屬性亞克・帕爾拉斯','第 17 季公會聯合戰　2026/12/17 至 12/23 22:59（台灣）')+`
- <div class="stack raid"><section class="panel"><h3>Lv.15 風魔法雙輸出 · 15T</h3>
+ main.innerHTML=title('水屬性亞克・帕爾拉斯','已結束 · 第 17 季公會聯合戰　2026/12/17 至 12/23 22:59（台灣）')+`
+ <div class="stack raid"><section class="panel"><p class="sub">12/24 核對｜第 17 季已結束。以下保留完整站位、SP 與兩套舊季操作，請勿套用到本週的光魔獸。下一季首領與時程待公告。</p><div class="flow spacer"><a href="#events" class="btn">本週活動</a><a href="#arena" class="btn">黃金競技場 S56</a>${link(['B 站 · 12 月公會戰 15T 參考','https://www.bilibili.com/video/BV1NvUWz7Eri/'])}</div><h3>Lv.15 風魔法雙輸出 · 15T</h3>
  <div class="flow spacer"><button class="${solo?'primary':''}" aria-pressed="${solo}" onclick="chooseRaid(true)">不借角改良版</button><button class="${solo?'':'primary'}" aria-pressed="${!solo}" onclick="chooseRaid(false)">原版試排</button></div>
  <p class="gold">${solo?'T9 天守二階與致命之眼一階，T13 依血線決定是否制動。':'T9 保留 SP，T13 預排蘭斯洛特制動。'}</p><p>以達非收尾、涅肯達莉亞打標記。目標是 T11 進半血、T13 處理機雷、T15 結算出血。以下為本站推演，尚未在遊戲內驗證，沒有對應的匯入碼。請先在能存活的難度試跑。</p>
  <div class="flow spacer"><button class="primary" onclick="$('#raidTurns').scrollIntoView()">站位與出手順序</button><button onclick="$('#raidCodes').scrollIntoView()">社群戰術碼</button></div><h4>七人服裝檢查</h4><p class="sub">點服裝可查技能、登記持有。以 +5、減費、縮冷卻及範圍潛能全開推算。未登記不代表沒有。</p>

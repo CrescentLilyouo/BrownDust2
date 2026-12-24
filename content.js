@@ -1,7 +1,7 @@
 const navs={
 atlas:['book-open','角色圖鑑'],teams:['swords','隊伍編成'],guides:['scroll-text','攻略筆記'],events:['calendar-days','活動日曆'],resources:['compass','資源庫'],mine:['backpack','我的收藏']
 }
-const feat='Justia_2 Scheherazade_1 Lathel_3 Diana_1 Eclipse_1 Gray_1 Valze_2 Palette_2 SacredJustia_2 Loen_3 Wilhelmina_3 Mamonir_3 Helena_2 Dalvi_2 Liatris_1 Levia_1 Venaka_1 Rafina_3 Refithea_2 Teresse_3 Rou_2'.split(' ')
+const feat='Olstein_2 Justia_2 Scheherazade_1 Lathel_3 Diana_1 Eclipse_1 Gray_1 Valze_2 Palette_2 SacredJustia_2 Loen_3 Wilhelmina_3 Mamonir_3 Helena_2 Dalvi_2 Liatris_1 Levia_1 Venaka_1 Rafina_3 Refithea_2 Teresse_3 Rou_2'.split(' ')
 const profiles=[
 ['物理開荒','主線','Arines_1 Samay_2 Kry_1 Liatris_1 Wiggle_1','先用阿里內斯補攻擊和致命率，克萊打穿高防前排，再讓莉亞特里斯掃密集區。威格只在能結束戰鬥或接受減員時自爆。','SP 不足先讓莎美普攻。要求全員存活時用格雷補刀。'],
 ['魔法開荒','主線','Elpis_1 Samay_2 Lucrezia_1 Scheherazade_1 Maria_1','厄爾比斯先給全隊魔法力與致命率。盧克雷齊亞盡量命中多個目標回 SP，再讓莎赫拉查德解除敵人增益，瑪麗亞補漏。','先確認沉默是否生效。遇到高魔抗敵人，可用 DJ 貝那卡取代莎美並提早出手。'],
@@ -12,6 +12,7 @@ const profiles=[
 ['鏡中防守','PvP','Granhildr_2 Helena_2 Eclipse_2 Venaka_1 Scheherazade_1','葛蘭西特用先發嘲諷掩護後排，把重要輸出分開。撐過第一輪後，用伊柯利普斯取得 SP 優勢，再讓後排反打。','先發、反擊與敵方扣 SP 都會改變回合資源。回看戰報，檢查坦克倒下後誰會成為最前方目標。']
 ]
 const notes={
+Olstein_2:'12/24 復刻。七段攻擊後解除能力值強化，再按對手類型降低攻擊力或魔法力。+2 和 +3 都降 54%，差別在消耗由 2 SP 降至 1 SP。黃金競技場本季無限 SP，單為省費可先停在 +2。這個技能不會解除所有種類的增益。',
 Justia_2:'固定傷害看攻擊力，無法靠暴擊放大。優先換上高攻裝，把致命傷害飾品留給其他隊員。',
 SacredJustia_2:'首輪先找能多命中的位置，讓後續行動同時吃到攻擊提升與減費。若敵人只剩一格，重新比較其他輸出。',
 Diana_1:'確認輸出屬性克制敵人，且主攻站在光環內。無剋屬時，改用攻擊或魔法力增益通常更直接。',
@@ -30,7 +31,16 @@ Wiggle_1:'自爆會犧牲自己。要解全員存活的挑戰時改用其他服�
 Liatris_1:'先用擊退讓敵人集中。第一輪若無法全清，預留承傷位置，讓燒傷繼續發揮作用。'
 }
 const update='https://v3.gamekee.com/zsca2/739154.html', official='https://www.browndust2.com/zh-tw/news', ann='https://www.browndust2.com/3-5-anniversary/zh-hant/', dburl='https://browndust2-db.souseha.com/tw/'
+const patch24=official+'?page=0&type=maintenance',news24=dburl+'game-news'
 const events=[
+['競技場','黃金競技場 S56','12-24','12-30','22:59','Mamonir_3','08:00 開放。5 × 5、8 人、280 COST。進場前檢查禁格、庇護和服裝費用。',news24],
+['復刻卡池','青雲道士・奧爾施塔因 ＆ 貝魯姆盧克斯','12-24','12-31','','Olstein_2','08:00 開放服裝與專武復刻。任務沿用原強化進度，已領取的獎勵不會重發。結束後本服裝不會新增至希望粉末商店。+2 升 +3 省 1 SP，降攻幅度相同。',patch24],
+['贈禮','聖誕禮物 · 抽抽樂券 10 張與鑽石 1,000','12-22','12-27','22:59','Liberta_3','12/22 08:00 起可領取。公告採韓國時間，這裡已換算為台灣時間。',news24],
+['社群','諾爾公司・聖誕老人資格考試','12-21','12-27','22:59','Mamonir_3','到官方 Facebook 活動貼文按規則留言答題，附 #Happy3_5AnnivBD2。公告時間已從 KST 換算至台灣。',news24],
+['社群','3.5 週年聖誕裝扮抽獎','12-22','12-28','23:59','SacredJustia_2','按活動貼文規則留下指定賀詞與虛擬形象聖誕裝扮截圖。抽 5 份禮盒，周邊限台灣寄送。',news24],
+['活動任務','量產型聖誕機器人・光｜任務領獎','12-24','12-31','','Palette_1','狩獵在 12/30 22:59 截止。請先完成挑戰，再於 12/31 維護前檢查活動任務獎勵。','https://www.gamekee.com/zsca2/744276.html',0],
+['社群','2027 台北國際動漫節・邀請函抽獎','12-23','01-03','23:59','Justia_2','從官方公告進入問卷分享遊戲回憶。抽 40 名，1/5 以電子郵件通知。',news24],
+['活動','塔洛斯戰術教材 S11','12-17','01-14','','Lathel_1','使用關卡指定的臨時同行和起始 SP，逐格完成賓果。',news24],
 ['限定復刻','名人兔女郎・羅安','12-17','12-24','07:59','Loen_3','先確認你是否缺火屬性範圍輸出。對多目標更有優勢，抽之前先試跳過的落點。已有強化進度時，別重複計入已領取的獎勵。',update],
 ['活動','光魔獸準備期','12-17','12-24','07:59','Valze_1','先換魔抗裝、開範圍潛能，再依斐傑服裝選擇戰術碼。',update,0],
 ['魔獸','量產型聖誕機器人・光','12-24','12-30','22:59','Palette_1','12/24 08:00 開放狩獵。先檢查第一輪 SP 和換隊節點，再追求傷害。記得在關閉前確認分數已登錄。',update,0],

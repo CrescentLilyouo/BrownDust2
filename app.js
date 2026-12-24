@@ -22,14 +22,18 @@ function route(){
  $('.my').innerHTML=ic('backpack',19)+'我的收藏';$('.my').classList.toggle('active',page==='mine')
  if(page==='guides'){category=sub==='start'?'新手':sub==='equip'?'裝備':'全部';guideQ=''}
  if(page==='atlas'||page==='mine'){f=defaults();if(page==='mine'){f.mode='服裝';mine='已持有'}atlas()}else ({arena:arena56,raid, guides:guides,teams:teams,events:calendar,resources:resources})[page]()
+ if(page==='mine'&&sub?.startsWith('v1-')){
+    history.replaceState(null,'',location.pathname+location.search+'#mine')
+    try{previewLevels(readLevels(sub))}catch{toast('持有連結不完整，請用 JSON 合併')}
+ }
  scrollTo(0,0);if(page==='guides'&&sub==='start')article(2)
 }
-const banner=`<section class="hero"><div class="deco"></div><div><div class="over">BROWN DUST II</div><h1>棕色塵埃 2 <span>攻略站</span></h1><div class="row"><a class="btn primary" href="#guides/start">${ic('book-open',19)}新手入門</a><a class="btn ghost" href="#teams">${ic('swords',19)}隊伍編成</a></div></div></section><a class="notice" href="#events"><strong>${ic('megaphone',18)}活動快訊</strong><i></i><b>3.5 週年活動整理　｜　聖誕主宰斐傑、奇蹟紫羅蘭帕萊特登場</b><time>2026.12.17</time>${ic('chevron-right')}</a>`
+const banner=`<section class="hero"><div class="deco"></div><div><div class="over">BROWN DUST II</div><h1>棕色塵埃 2 <span>攻略站</span></h1><div class="row"><a class="btn primary" href="#guides/start">${ic('book-open',19)}新手入門</a><a class="btn ghost" href="#teams">${ic('swords',19)}隊伍編成</a></div></div></section><a class="notice" href="#events"><strong>${ic('megaphone',18)}活動快訊</strong><i></i><b>青雲道士復刻・光魔獸開戰・聖誕贈禮領取期限</b><time>2026.12.24</time>${ic('chevron-right')}</a>`
 function select(k,vals){return `<select aria-label="${vals[0]}" onchange="changeF('${k}',this.value)">${opt(vals,f[k])}</select>`}
 function changeF(k,v){f[k]=v;atlas()}
 function atlas(){
  const own=page==='mine',listed=DB.filter(has)
- main.innerHTML=(own?"":arenaNotice)+(own?title('我的收藏','',`<div class="row">${btn(ic('download')+'匯出','backup()')}${btn(ic('upload')+'匯入',"$('#file').click()")}<input type="file" id="file" accept=".json" hidden onchange="restore(this)"></div>`)+`<div class="panel flow between"><div><h3>${uniq(listed.map(b=>b.ch)).length} / 88 位角色　·　${listed.length} / 194 件服裝</h3><p class="sub">紀錄存在本機瀏覽器。換裝置或清除資料前請先匯出。</p></div><div class="row">${['已持有','已收藏','未持有','全部'].map(t=>btn(t,`mine='${t}';atlas()`,mine===t?'active':'')).join('')}</div></div>`:banner+raidLink)+
+ main.innerHTML=(own?"":arenaNotice)+(own?title('我的收藏','',`<div class="row"><button class="primary" onclick="$('#levelsFile').click()">合併持有狀態</button><input type="file" id="levelsFile" accept=".json" hidden onchange="readOwned(this)">${btn(ic('download')+'匯出','backup()')}${btn(ic('upload')+'還原整份備份',"$('#file').click()")}<input type="file" id="file" accept=".json" hidden onchange="restore(this)"></div>`)+`<div class="panel flow between"><div><h3>${uniq(listed.map(b=>b.ch)).length} / 88 位角色　·　${listed.length} / 194 件服裝</h3><p class="sub">紀錄存在本機瀏覽器。換裝置或清除資料前請先匯出。</p></div><div class="row">${['已持有','已收藏','未持有','全部'].map(t=>btn(t,`mine='${t}';atlas()`,mine===t?'active':'')).join('')}</div></div>`:banner+raidLink)+
  title(own?'服裝紀錄':'角色圖鑑','',search('搜尋角色、服裝或技能…','f.q=this.value;cards()',f.q))+
  `<div class="filters"><div class="elements">${['全部',...Object.keys(els)].map(v=>btn((v==='全部'?'':el(v))+v,`changeF('element','${v}')`,f.element===v?'active':'')).join('')}</div>
  <div class="row">${select('star',['稀有度','5 星','4 星','3 星'])}${select('type',['攻擊類型','物理','魔法'])}${btn(ic('sliders-horizontal')+'篩選',`changeF('more',!f.more)`,f.more||f.tag!=='技能效果'||f.show!=='所有服裝'||f.mode==='服裝'&&!own?'active':'')}<i class="divider"></i>${iconBtn('layout-grid','網格檢視',`changeF('list',false)`,'square '+(!f.list?'active':''))}${iconBtn('list','列表檢視',`changeF('list',true)`,'square '+(f.list?'active':''))}</div></div>
@@ -58,7 +62,7 @@ function build(b){
  if(b.id==='Valze_2'||b.id==='Valze_1')hint='出血以魔法力為基礎。先提高魔法力，再依直擊與持續傷害佔比比較致命傷害裝，並確認能撐過疊加血氣的回合。';let gear=support||hp?['不死黃金盔甲','業火長袍','魅惑之眼']:[atk?simple?'雷霆槌子':'惡龍的魔劍':simple?'毀滅者之眼':'旅行之神的摯友',atk?'神王的銀臂':'背叛的束縛',simple?'不屈的甲冑':'毒蛇之手']
  return `<h4>UR 專用裝備</h4>${gearRow(b.weapon)}<h4>配裝建議</h4><p>${hint}${heal?' 回復量另看技能指定的能力值。':''}</p><p class="sub">以下為可製作的替代或搭配選項。同部位擇一，依對手物理或魔法傷害選防具。</p>${(b.ch==='Valze'?['毀滅者之眼','背叛的束縛','毒蛇之手']:gear).map(name=>gearRow(Object.keys(GEAR).find(k=>GEAR[k].name===name))).join('')}<h4>角色滿級基礎值</h4><p>${stat} ${b.stats.atk}　生命 ${b.stats.hp}　防禦 ${b.stats.def}%　魔抗 ${b.stats.mr}%　致命率 ${b.stats.cr}%　致命傷害 ${b.stats.cdmg}%</p>`
 }
-function own(i,l){if(l<0)delete data.lv[i];else data.lv[i]=l;save();if($('#cards'))atlas();if(page==='teams')teams();if(page==='raid')raid();detail(i,l<0?0:l,currentTab);toast(l<0?'已改為未持有':'已記錄 '+by[i].title+' +'+l)}
+function own(i,l){if(l<0)delete data.lv[i];else data.lv[i]=l;save();if($('#cards'))atlas();if(page==='teams')teams();if(page==='raid')raid();if(page==='arena')arena56();detail(i,l<0?0:l,currentTab);toast(l<0?'已改為未持有':'已記錄 '+by[i].title+' +'+l)}
 let currentTab=0
 function detail(i,l=level(by[i]),tab=0){
  let b=by[i],v=b.lv[l],pieces=group(b.ch),fmt=t=>String(t).replace(/\{(\w+)\}/g,(_,key)=>v[key]??'—'),down=b.lv.findIndex((x,j)=>j>0&&+x.SP<+b.lv[j-1].SP),range=b.pot.find(p=>p[0]==='Range')
@@ -133,30 +137,64 @@ function article(j){let g=GUIDES[j];modal(`<div class="gold">${ic('book-open')}�
 async function copyCode(code){try{await navigator.clipboard.writeText(code);toast('已複製 '+code)}catch{prompt('複製戰術碼',code)}}
 function calendar(){
  let today=new Date(Date.now()+28800000).toISOString().slice(0,16),date=s=>(s.startsWith('01')?'2027-':'2026-')+s
- let a=events.map(([kind,name,start,end,time,i,t,url,j])=>{let e=date(end),s=date(start),exact=time.includes(':'),status=today<s+'T08:00'?'即將開始':exact?today>e+'T'+time?'已結束':'進行中':today.slice(0,10)>e?'已結束':today.startsWith(e)?'今日截止':'進行中'
- return {status,html:`<section class="panel event" data-el="${by[i].el}">${pic(i,'face')}<div><div class="row"><span class="chip">${kind}</span><b class="gold">${status}</b></div><h3>${name}</h3><small>${s.replaceAll('-','/')} ～ ${e.replaceAll('-','/')} ${time||'維護前'}</small><p>${t}</p><div class="row">${kind.includes('服裝')||kind.includes('復刻')?btn('查看服裝',`detail('${i}')`):''}${j!==undefined?btn('攻略筆記',`article(${j})`):''}${link(['查閱來源',url])}</div></div></section>`}})
- main.innerHTML=arenaNotice+raidLink+title('活動日曆','台灣時間 · 資料整理至 2026/12/20')+`<div class="flow spacer">${link(['繁中官方最新公告',official])}${link(['3.5 週年專區',ann])}</div><p class="sub spacer">活動依裝置時間分類，維護日請以官方實際開關服時間為準。卡池建議以角色技能及隊伍需求為依據。</p><div class="stack">${['今日截止','進行中','即將開始','已結束'].map(t=>{let r=a.filter(e=>e.status===t).map(e=>e.html).join('');return !r?'':t==='已結束'?'<details><summary>已結束的活動</summary><div class="stack">'+r+'</div></details>':'<h3>'+t+'</h3>'+r}).join('')}</div>`
+ let a=events.map(([kind,name,start,end,time,i,t,url,j])=>{let e=date(end),s=date(start),exact=time.includes(':'),status=today<s+'T08:00'?'即將開始':(exact?today>e+'T'+time:today.slice(0,10)>e)?'已結束':today.startsWith(e)?'今日截止':'進行中'
+ return {status,html:`<section class="panel event" data-el="${by[i].el}">${pic(i,'face')}<div><div class="row"><span class="chip">${kind}</span><b class="gold">${status}</b></div><h3>${name}</h3><small>${s.replaceAll('-','/')} ～ ${e.replaceAll('-','/')} ${time||'維護前'}</small><p>${t}</p><div class="row">${kind==='競技場'?'<a class="btn primary" href="#arena">看站位與庇護</a>':''}${kind.includes('服裝')||kind.includes('復刻')?btn('查看服裝',`detail('${i}')`):''}${j!==undefined?btn('攻略筆記',`article(${j})`):''}${kind==='復刻卡池'?link(['歷史評測 · 巴哈姆特','https://forum.gamer.com.tw/C.php?bsn=76207&snA=2312']):''}${link(['查閱來源',url])}</div></div></section>`}})
+ main.innerHTML=arenaNotice+raidLink+title('活動日曆','台灣時間 · 2026/12/24 11:24 核對')+`<div class="flow spacer">${link(['繁中官方最新公告',official])}${link(['3.5 週年專區',ann])}</div><p class="sub spacer">12/24 08:00 無維護更新。人氣投票決賽開放，一般票每日 08:00 重置。活動以台灣時間分類，維護日請以官方實際開關服時間為準。卡池建議以角色技能及隊伍需求為依據。</p><div class="stack">${['今日截止','進行中','即將開始','已結束'].map(t=>{let r=a.filter(e=>e.status===t).map(e=>e.html).join('');return !r?'':t==='已結束'?'<details><summary>已結束的活動</summary><div class="stack">'+r+'</div></details>':'<h3>'+t+'</h3>'+r}).join('')}</div>`
 }
 function resources(){
  let links=[['繁中官網 · 消息',official],['3.5 週年特設站',ann],['GameKee · 棕色塵埃 2 Wiki','https://www.gamekee.com/zsca2/'],['巴哈姆特 · 棕色塵埃 2','https://forum.gamer.com.tw/B.php?bsn=76207'],['BD2DB · 全服裝',dburl+'costumes'],['BD2DB · 裝備',dburl+'weapons'],['BD2DB · 陣形模擬器',dburl+'formation/list'],['BD2DB · 末日之書試算',dburl+'last-night-calculator'],['BD2DB · 希望粉末試算',dburl+'powder-calculator'],['BD2DB · 地圖',dburl+'maps'],['BD2DB · 好感度',dburl+'affinity'],['BD2DB · 精煉試算',dburl+'refinement-tool/simulator'],...GUIDES.flatMap(g=>g.links)]
  links=[...new Map(links.map(p=>[p[1],p])).values()]
  main.innerHTML=title('資源庫',links.length+' 筆連結')+`<div class="tabs">${['所有來源','GameKee','B 站','BD2DB','巴哈姆特','官方'].map((t,j)=>btn(t,`filterLinks(${j},this)`,j===0?'active':'')).join('')}</div><div class="sources">${links.map(p=>`<div>${link(p)}</div>`).join('')}</div>
  ${title('裝備速查','30 件可製作 UR IV')}<div class="tabs">${['全部','武器','盔甲','頭盔','飾品','手套'].map((t,j)=>btn(t,`equipment('${t}',this)`,j===0?'active':'')).join('')}</div><div class="geargrid"></div>
- <section class="panel spacer prose"><h3>資料來源與更新說明</h3><p>本手帳為非官方繁中整理，資料日期 2026/12/20，活動清單不會自動同步。角色、服裝、技能、裝備和圖示依 BD2DB 整理，數值以遊戲收藏集為準。圖鑑以代表服裝排序，可改成圖鑑順序。配隊及配裝為情境建議。</p><p>攻略附 GameKee、巴哈姆特及 BD2DB 資料。B 站影片依標題與公開簡介整理為延伸觀看，未逐支播放。舊賽季配置請比對當期條件。</p><p>遊戲圖片與角色權利歸 NEOWIZ、GAMFS N 及各聯動權利人所有。</p>${link(['角色、技能範圍及裝備圖示 · BD2DB',dburl+'costumes'])}${link(['悠絲緹亞主視覺 · GAMFS / Zerochan','https://www.zerochan.net/4199821'])}${link(['Lucide 圖示授權','lucide-license.txt'])}${link(['Noto Serif TC 字型授權','font-license.txt'])}</section>`
+ <section class="panel spacer prose"><h3>資料來源與更新說明</h3><p>本手帳為非官方繁中整理，活動與賽季核對至 2026/12/24 11:24（台灣），非即時同步。角色、服裝、技能、裝備和圖示依 BD2DB 整理，數值以遊戲收藏集為準。圖鑑以代表服裝排序，可改成圖鑑順序。配隊及配裝為情境建議。</p><p>攻略附 GameKee、巴哈姆特及 BD2DB 資料。B 站影片依標題與公開簡介整理為延伸觀看，未逐支播放。舊賽季配置請比對當期條件。</p><p>遊戲圖片與角色權利歸 NEOWIZ、GAMFS N 及各聯動權利人所有。</p>${link(['角色、技能範圍及裝備圖示 · BD2DB',dburl+'costumes'])}${link(['悠絲緹亞主視覺 · GAMFS / Zerochan','https://www.zerochan.net/4199821'])}${link(['Lucide 圖示授權','lucide-license.txt'])}${link(['Noto Serif TC 字型授權','font-license.txt'])}</section>`
  equipment('全部')
 }
 function markTab(b){if(b)Array.from(b.parentNode.children).forEach(x=>x.classList.toggle('active',x===b))}
 function filterLinks(j,b){markTab(b);document.querySelectorAll('.sources a').forEach(a=>a.parentElement.hidden=!a.hostname.includes(['','gamekee','bilibili','souseha','gamer.com','browndust2.com'][j]))}
 function equipment(slot,b){markTab(b);$('.geargrid').innerHTML=Object.keys(GEAR).filter(i=>!GEAR[i].extra&&(slot==='全部'||GEAR[i].slot===slot)).map(gearRow).join('')}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='BD2-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+
+// Stable order of the 194 public catalogue IDs in the v1 fragment format.
+const catalogV1='Lathel_1 Lathel_2 Lathel_4 Lathel_5 Lathel_6 Lathel_3 Justia_2 Justia_1 Justia_3 Justia_4 Justia_5 Scheherazade_1 Scheherazade_2 Scheherazade_3 Scheherazade_4 Gray_1 Gray_3 Gray_2 Gray_4 Rou_1 Rou_3 Rou_2 Rou_4 Olstein_1 Olstein_2 Sylvia_1 Sylvia_3 Sylvia_2 Sylvia_4 Rubia_1 Rubia_2 Rubia_3 Rubia_4 Eclipse_1 Eclipse_2 Eclipse_3 Eclipse_4 Teresse_1 Teresse_2 Teresse_3 Liatris_1 Liatris_2 Liatris_3 Alec_1 Alec_2 Seir_1 Seir_2 Seir_3 Celia_1 Celia_2 Celia_3 Anastasia_1 Anastasia_2 Lecliss_1 Lecliss_2 Rafina_1 Rafina_2 Rafina_3 Elise_1 Elise_2 Elise_3 Helena_1 Helena_2 Helena_3 Eleaneer_1 Eleaneer_2 Eleaneer_3 Angelica_2 Angelica_3 Angelica_1 Glacia_1 Glacia_2 Glacia_3 Ventana_1 Ventana_2 Ventana_3 Diana_1 Diana_2 Diana_3 Zenith_1 Zenith_2 Yuri_1 Yuri_2 Dalvi_1 Dalvi_2 Dalvi_3 Nartas_1 Granhildr_2 Granhildr_1 Granhildr_3 Granhildr_4 Refithea_2 Refithea_1 Refithea_3 Loen_1 Loen_2 Loen_3 Roxy_1 Roxy_2 Eris_1 Eris_2 Venaka_1 Venaka_2 Venaka_3 Nebris_1 Nebris_2 Nebris_3 SacredJustia_1 SacredJustia_2 Levia_1 Levia_2 Levia_3 Morpeah_1 Morpeah_2 Morpeah_3 Michaela_1 Michaela_2 Michaela_3 Yomi_1 Yozakura_1 Hikage_1 Yumi_1 Luvencia_1 Luvencia_2 Luvencia_3 Liberta_1 Liberta_2 Liberta_3 Blade_1 Blade_2 Blade_3 Wilhelmina_1 Wilhelmina_2 Wilhelmina_3 GoblinSlayer_1 Priestess_1 HighElfArcher_1 SwordMaiden_1 Olivier_1 Olivier_2 Olivier_3 Olivier_4 Sonya_1 Sonya_2 Tyr_1 Tyr_2 Darian_1 Darian_2 Granadair_1 Granadair_2 Palette_1 Palette_2 Mamonir_1 Mamonir_2 Mamonir_3 Ikaruga_1 Nekyndalia_1 Nekyndalia_2 Aquila_1 Aquila_2 KyoukaUzen_1 TenkaIzumo_1 RenYamashiro_1 Valze_1 Valze_2 Lisianne_1 Bernie_1 Layla_1 Lucrezia_1 Samay_1 Samay_2 Kry_1 Kry_2 Jayden_1 Jayden_2 Andrew_1 Andrew_2 Elpis_1 Fred_1 Gynt_1 Remnunt_1 Maria_1 Arines_1 Emma_1 Emma_2 Ingrid_1 Cynthia_1 Julie_1 Carlson_1 Lydia_1 Rigenette_1 Beatrice_1 Wiggle_1 Wiggle_2'.split(' ')
+function readLevels(code){
+ if(!/^v1-[a-z0-9]{97}$/.test(code))throw Error()
+ let levels=[...code.slice(3)].flatMap(c=>{let n=parseInt(c,36);return [Math.floor(n/6),n%6]})
+ return Object.fromEntries(catalogV1.map((id,i)=>[id,levels[i]]))
+}
+function previewLevels(lv){
+ if(!lv||lv.constructor!==Object)throw Error()
+ let pairs=Object.entries(lv)
+ if(!pairs.length||!pairs.every(([k,v])=>Object.hasOwn(by,k)&&Number.isInteger(v)&&v>=0&&v<=5))throw Error()
+ let changes=pairs.filter(([k,v])=>data.lv[k]!==v),higher=changes.filter(([k,v])=>data.lv[k]>v)
+ let counts=Array.from({length:6},(_,j)=>'+'+j+'　'+pairs.filter(([,v])=>v===j).length+' 件')
+ modal(`<h2>合併持有狀態</h2><p>檔案含 ${new Set(pairs.map(([k])=>by[k].ch)).size} 位角色、${pairs.length} 件服裝。+0 也算持有。</p>
+ <div class="flow">${counts.map(s=>'<span class="chip">'+s+'</span>').join('')}</div>
+ <p>只更新此瀏覽器的服裝等級。保留其他服裝、星號收藏、筆記、隊伍和進度。</p>
+ ${higher.length?'<p class="gold">有 '+higher.length+' 件本機等級更高，預設保留。</p><label><input type="checkbox" id="allowLower"> 這些服裝也改用匯入的較低等級</label>':''}
+ <details><summary>查看差異（${changes.length} 件）</summary><div style="max-height:31vh;overflow:auto">${changes.map(([k,v])=>'<div>'+by[k].name+'・'+by[k].title+'　'+(data.lv[k]==null?'未記錄':'+'+data.lv[k])+' → +'+v+'</div>').join('')}</div></details>
+ <div class="flow spacer"><button class="primary" id="applyLevels">合併持有狀態</button>${btn('先匯出本機備份','backup()')}${btn('取消','dlg.close()')}</div>`)
+ $('#applyLevels').onclick=()=>{
+   let previous=data,next={...data,lv:{...data.lv}},n=0
+   for(let [id,v] of pairs)if(next.lv[id]!==v&&(!(next.lv[id]>v)||$('#allowLower')?.checked)){next.lv[id]=v;n++}
+   data=next;save()
+   if(fail){data=previous;return}
+   dlg.close();atlas();toast('合併完成，更新 '+n+' 件服裝')
+ }
+}
+async function readOwned(input){
+ try{if(!input.files.length)return;previewLevels(JSON.parse(await input.files[0].text()).lv)}
+ catch{toast('格式不符，請選擇持有狀態 JSON 檔')}finally{input.value=''}
+}
+
 async function restore(input){
  try{let x=JSON.parse(await input.files[0].text()),valid=k=>typeof k==='string'&&Object.hasOwn(by,k)
+ if(x.format==='bd2-levels-v1'){input.value='';return previewLevels(x.lv)}
  if(!x.lv||x.lv.constructor!==Object||!x.memo||x.memo.constructor!==Object||!Array.isArray(x.fav)||!Array.isArray(x.squads)||x.squads.length!==3||x.squads.some(a=>!Array.isArray(a)||a.length>5||!a.every(valid)||uniq(a.map(i=>by[i].ch)).length!==a.length)||!x.fav.every(valid)||!Object.entries(x.lv).every(([i,l])=>valid(i)&&Number.isInteger(l)&&l>=0&&l<=5)||!Object.entries(x.memo).every(([i,s])=>valid(i)&&typeof s==='string'))throw Error()
  if(confirm('這份備份含 '+Object.keys(x.lv).length+' 件持有服裝。要覆蓋目前紀錄嗎？')){data={...blank(),lv:x.lv,memo:x.memo,squads:x.squads,fav:uniq(x.fav)};save();atlas();toast('已匯入備份')}
  }catch{toast('格式錯誤，請選擇手帳匯出的 JSON 備份')}input.value=''
 }
 
-const arenaNotice='<a class="notice" href="#arena"><strong>'+ic('swords')+'黃金競技場 S56</strong><i></i><b>第三版 · 中路掩護與五路首擊試算</b><time>12/24 – 12/30</time>'+ic('chevron-right')+'</a>'
+const arenaNotice='<a class="notice" href="#arena"><strong>'+ic('swords')+'黃金競技場 S56</strong><i></i><b>第四版 · 首動沉默、對水換人與舊版比較</b><time>12/24 – 12/30</time>'+ic('chevron-right')+'</a>'
 function arena56(){
  const lanes='ABCDE', banned=['B1','E2','A4','D5']
  const units=[
@@ -168,6 +206,11 @@ function arena56(){
  ['Yuri_1','A2','E3',30,'尤里','處理 A 路增益。自身增攻後打四段物理傷害。'],
  ['Angelica_1','D2','D4',30,'安潔','斜線打敵人最大生命力。遇到另一側密集隊形，可與 B3 莎赫對調測試。'],
  ['Eleaneer_2','E4','A3',30,'艾尼爾','右側十字補傷。對手有言靈祝福時別依賴沉默。']]
+ const originals=units.map(row=>row.slice())
+ const substitutes=[
+  [6,'Granhildr_3','幽靈','按自身最大生命力造成八段物理傷害。此隊沒有穩定的全隊能量防衛，先按基本倍率估算。'],
+  [7,'Venaka_2','貝那卡','改用魔法傷害對付沉默免疫隊。沒有其他風屬輸出時，不把風脆弱算成全隊收益。']
+ ]
  const modes=['聖誕馬莫','泳池莎赫','十字','九宮格','直線穿透']
  const points=Array.from({length:25},(_,i)=>lanes[i%5]+(1+Math.floor(i/5)))
  const coord=(a,b)=>[lanes.indexOf(a[0])-lanes.indexOf(b[0]),a[1]-b[1]]
@@ -175,13 +218,22 @@ function arena56(){
    let [x,y]=coord(a,b),dx=Math.abs(x),dy=Math.abs(y)
    return [y>=0&&dx+y<=2,dx===dy&&dy<=2,dx+dy<=1,Math.max(dx,dy)<=1,x===0&&y>=0][k]
  }
- let old=false,lane=1,mode=0,test=false,second=false
+ const fourth=[originals[0],originals[1],
+   ['Venaka_2','A2','D4',30,'貝那卡','用單段風傷打 A 路。若對位水屬馬莫，可利用屬性優勢。別把風脆弱加給非風隊員。'],
+   originals[2],['Eleaneer_2','E4','A3',30,'艾尼爾','提前至第五動。十字沉默只影響命中且未免疫的敵人，已出手者不會倒回行動。'],
+   originals[3],originals[4],['Yuri_1','D2','E3',30,'尤里','D 路四段後解除可移除增益。若使者反擊仍在，先看回放再決定是否改路。']]
+ let variant=0,old=false,lane=1,mode=0,test=false,second=false
+ function selectPlan(i){
+   variant=i;old=i===3
+   units.splice(0,8,...(i===0?fourth:originals).map(row=>row.slice()))
+ }
+ selectPlan(0)
  const at=(pos,v)=>units.findIndex(u=>u[v?2:1]===pos)
  function hit(v,i){
    let anchor=points.find(p=>p[0]===lanes[i]&&at(p,v)>=0)
    return {anchor,list:points.filter(p=>at(p,v)>=0&&covers(p,anchor,mode))}
  }
- main.innerHTML=title('黃金競技場 S56','12/24 – 12/30 · 站位試算')+`
+ main.innerHTML=title('黃金競技場 S56','12/24 – 12/30 · 台灣時間')+`
  <style>
  .ga56{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
  .ga56 .panel{min-width:0}.ga56 .switch56{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
@@ -199,28 +251,57 @@ function arena56(){
  .ga56 .grid56>button:not(.sq56){padding:4px;display:block}.ga56 .grid56 button small{display:block;color:inherit}
  @media(max-width:860px){.ga56{grid-template-columns:minmax(0,1fr)}}
  </style>
+ <section class="panel spacer"><div class="row between"><h3>12/24 08:00 ～ 12/30 22:59</h3><span class="chip">S56 自排 · 未實測勝率</span></div>
+ <p>5 × 5　／　最多 8 人　／　上限 280 COST　／　隨機先後攻　／　庇護 4 或 7 點</p>
+ <details><summary>展開禁用項目、回合規則與資料來源</summary>
+ <p>禁格 B1、E2、A4、D5。禁用庇護為突襲準備、敏捷權能、先鋒鬥魂、羈絆恩寵 I 與 II。可使用的是不同屬性條件的「和諧恩寵 II」。</p>
+ <p>雙方逐人交替行動，全員計回合。SP 無限、無冷卻，換回合保留連鎖。第 5 回合進入死亡時間，改為普通攻擊。起始 1,000 分，勝 +12／敗 −7，可補充 3 次。</p>
+ <p>站位與單件費用按 12/24 本季遊戲編成畫面核對。未取得完整禁用服裝清單，以遊戲內可選狀態為準。下方僅試算首擊範圍。舊版對照是同季不同陣型。</p>
+ <div class="flow">${link(['S55–56 規則整理','https://browndust2.wiki/guides/golden-colosseum/'])}${link(['官方公告',official])}${link(['庇護效果',dburl+'blessings'])}</div></details></section>
  <div class="ga56"><div class="stack"><section class="panel">
  <div class="row between"><h3 id="gaName"></h3><b class="gold">${units.reduce((n,u)=>n+u[3],0)} / 280 COST</b></div>
  <div class="switch56" id="gaLayouts"></div>
- <div class="grid56" id="gaGrid"></div>
+ <p id="gaPlan" class="sub"></p><div class="grid56" id="gaGrid"></div>
  <p class="sub">敵方在上方。斜盤最高格為 A1，往右下到 E1，往左下到 A5。右上數字為出手順位，點頭像查看技能。</p>
  <div id="gaModes" class="switch56"></div><div id="gaResult" aria-live="polite"></div>
  </section><section class="panel"><h3>鬥士的庇護</h3><div class="switch56" id="gaBless"></div><div id="gaBuff"></div></section></div>
- <div class="stack"><section class="panel"><h3>共用出手順序</h3><p class="sub">先後攻共用一套陣型。點服裝查看技能與爆發，圖鑑預設採用本機收藏等級。</p><div id="gaList"></div></section>
- <section class="panel prose"><h3>看回放只改一項</h3>
- <p>若復盤顯示敵人跳過 C1 直擊馬莫，且 E 路安全，把 C5 與 E4 對調試打。代價是馬莫移到側路，三角範圍可能出界。</p>
- <p>愛麗絲常在挑釁前失去隊友時，先把她和海倫娜的出手順序互換。若對面多為全體攻擊，維持海倫娜第二位。</p>
- <p>安潔莉卡的斜線以命中目標為中心。五格是技能上限，落在敵方第一排時，朝敵方深處最多延伸兩格。</p>
- <p class="sub">以上調整以新版為準。依 S56 禁格、服裝費用與技能範圍推演，未經實戰勝率驗證。GameKee 的 S55 配置僅供比較。</p>
+ <div class="stack"><section class="panel"><h3>共用出手順序</h3><p class="sub">先後攻共用一套陣型。右欄為本季費用，+ 數取自本機。點服裝看技能。</p><div id="gaOwned"></div><div id="gaList"></div><h4 id="swapTitle">同費替換 · 原位各 30 點</h4><div id="gaSwaps"></div><small>切換會同步變更頭像與出手表，不更動持有紀錄。</small></section>
+ <section class="panel prose"><h3>三場敗局，先看首動</h3>
+ <p class="sub">依兩場先攻、一場後攻的開場畫面整理。只看得見陣容、庇護與順序，無法確認首個陣亡或致命一擊。以下為試排。</p>
+ <h4>先攻碰到雙馬莫</h4><p>對方首位死亡之夜以自身最大生命力打八段，第二位奇蹟聖誕也吃生命力。先試封第一位，第二位仍可發動。海倫娜維持第二動，趕在對手第二動前減傷。若對方水屬仍在 A 路，測風之舞姬補傷。</p>
+ <h4>先攻碰到小紅帽與雙神聖悠絲緹亞</h4><p>小紅帽首動能上全隊能量防衛、致命率和致命傷害。等第四動莎赫解增益，對方第二、三位已經出手。前鋒沉默若命中，可在開盾前攔截，仍要提防雙輸出。</p>
+ <h4>後攻碰到賽爾與使者</h4><p>沉默只指向第一位賽爾。對手第二位使者布萊德行動後，打中她可能引發全隊受傷的反擊。若回放證實是反擊致死，試把 D2 尤里與 A2 貝那卡對調，用單段取代四段，並確認選敵沒有被改寫。</p>
+ <h4>怎麼比較</h4><p>先用「只換庇護」對照第三版，再試第四版。分開記先後攻、對方首位有沒有開技、哪一動先減員、勝負。若反而是己方馬莫常被沉默，就換回言靈祝福。盡量比較相同類型的對手。</p>
+ <p class="sub">2026/12/24 11:30（台灣）核對。依 S56 禁格、服裝費用與技能範圍推演，未經實戰勝率驗證。GameKee 的 S55 配置僅供比較。</p>
  ${link(['庇護圖鑑','https://browndust2-db.souseha.com/tw/blessings'])}${link(['GameKee 歷季陣容','https://www.gamekee.com/zsca2/684719.html'])}${link(['賽季公告','https://v3.gamekee.com/zsca2/739154.html'])}</section></div></div>`
  function choice(id,labels,sel,fn){
   let root=$(id);root.replaceChildren(...labels.map((label,i)=>{let b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',i===sel);b.onclick=()=>{fn(i);render();root.children[i]?.focus({preventScroll:true})};return b}))
  }
  function render(){
-  choice('#gaLayouts',['新版','前版'],+old,i=>old=!!i)
+  let cnt=units.filter(u=>has(by[u[0]])).length
+  $('#gaOwned').innerHTML='<a class="gold" href="#mine">本機已記錄 '+cnt+' / 8 件 · 我的收藏 ↗</a>'
+  const swaps=$('#gaSwaps');swaps.replaceChildren()
+  $('#swapTitle').hidden=variant===0
+  if(variant===0)swaps.innerHTML='<p>點「只換庇護」可換回墮落之星與原出手順，再測同費替換。</p>'
+  for(let [i,id,short,note] of (variant===0?[]:substitutes)){
+    let e=document.createElement('div'),alt=units[i][0]===id,b=by[id]
+    e.className='switch56'
+    let label=(c)=>c.title+' '+c.name+(has(c)?' +'+level(c):'')
+    let button=document.createElement('button')
+    button.textContent='第 '+(i+1)+' 位 · '+(alt?'換回 '+label(by[originals[i][0]]):'改用 '+label(b))
+    button.setAttribute('aria-pressed',alt)
+    button.onclick=()=>{units[i]=alt?originals[i].slice():[id,originals[i][1],originals[i][2],30,short,note];render()}
+    e.append(button);swaps.append(e)
+  }
+  choice('#gaLayouts',['第四版','只換庇護','第三版','前版'],variant,selectPlan)
   choice('#gaBless',['先攻 · 4 點','後攻 · 7 點'],+second,i=>second=!!i)
-  $('#gaName').textContent=old?'前版 · 雙側前排':'第三版 · 中路掩護'
-  $('#gaBuff').innerHTML='<b class="gold">和諧恩寵 II ② ＋ 言靈祝福 ②</b><p>水、光、暗滿足三屬條件，全隊生命力增加 350%。言靈保護首動免受沉默。</p>'+(second?'<b class="gold">再加聖域恩寵 II ② ＋ 煙幕展開 ①</b><p>聖域的防護罩降低 40% 所受傷害。煙幕讓敵方前兩回合致命率減少 50%、致命傷害減少 300%，保留馬莫的正常選敵。若對手多靠非暴擊物魔攻擊，可改士氣削弱。</p>':'')
+  $('#gaName').textContent=['第四版 · 風屬補刀','第三版陣型 · 只換庇護','第三版 · 中路掩護','前版 · 雙側前排'][variant]
+  $('#gaPlan').textContent=['先測只換庇護，再用貝那卡取代安潔莉卡。八格位置不變，A2 改打風傷，尤里移到 D2。','保留第三版八人、站位及順序，單獨測試言靈祝福換前鋒沉默。','保留言靈祝福，防對方開局沉默。','同季舊陣，供比較首擊範圍。'][variant]
+  $('#gaBuff').innerHTML=(variant<2?
+    '<b class="gold">和諧恩寵 II ② ＋ 前鋒沉默 ②</b><p>三場開局都未見對方裝備言靈祝福。首回合嘗試沉默敵方第一順位，換掉自身的免疫。若對方有言靈或第一位已倒下，不能指望轉封第二位。</p>':
+    '<b class="gold">和諧恩寵 II ② ＋ 言靈祝福 ②</b><p>言靈讓全隊免疫沉默、擊退及弱化。</p>')+
+    (second?'<b class="gold">再加聖域恩寵 II ② ＋ 士氣削弱 ①</b><p>聖域給全隊 40% 防護罩減傷，士氣削弱前兩回合降低敵方攻擊力與魔法力各 50%，不直接壓低依最大生命力計算的倍率。對暴擊隊可改煙幕展開 ①。</p>':'')+
+    '<small>滿足至少三種不同屬性，和諧恩寵 II 使全隊生命力增加 350%。合計 '+(second?'7 / 7':'4 / 4')+' 點。先後攻各自設定，配對前選好。</small>'
   choice('#gaModes',['只看陣型',...modes],test?mode+1:0,i=>{test=i>0;mode=Math.max(0,i-1)})
   let {anchor,list}=hit(old,lane), pos=u=>u[old?2:1]
   let grid=$('#gaGrid')
@@ -233,8 +314,8 @@ function arena56(){
   }).join('')
   grid.querySelectorAll('[data-lane]').forEach(b=>b.onclick=()=>{lane=+b.dataset.lane;test=true;render();grid.children[lane].focus({preventScroll:true})})
   let count=v=>Array.from(lanes,(_,i)=>hit(v,i).list.length),bound=v=>Math.max(...count(v))
-  $('#gaResult').innerHTML=(test?`<b class="gold">${modes[mode]} · ${lanes[lane]} 路 → ${anchor}</b><p>命中 ${list.length} 人　${list.map(p=>p+' '+units[at(p,old)][4]).join('、')}</p><p>五路中單次最多命中　前版 ${bound(true)} 人 → 新版 ${bound(false)} 人</p>`:'<b class="gold">點上方路線或技能，預覽敵方首擊</b><p>聖誕馬莫與泳池莎赫從五路分別起手，單次最多命中由 3 人降至 2 人。直線穿透仍可能同時打到 C1 和 C5。</p>')+'<small>各路只取最前方目標，紅框為受擊角色。只算開場範圍，不含跳過、集中攻擊、嘲諷、傷害與死亡。直線以貫穿該路為例。</small>'
-  $('#gaList').innerHTML=units.map((u,i)=>`<button class="pick56" onclick="detail('${u[0]}')"><b class="gold">${i+1}</b>${pic(u[0])}<span><b>${pos(u)} · ${by[u[0]].title} ${by[u[0]].name}</b><small>${old?'前版位置，供對照':u[5]}</small></span><b>${u[3]}</b></button>`).join('')
+  $('#gaResult').innerHTML=(test?`<b class="gold">${modes[mode]} · ${lanes[lane]} 路 → ${anchor}</b><p>命中 ${list.length} 人　${list.map(p=>p+' '+units[at(p,old)][4]).join('、')}</p><p>五路中單次最多命中　前版 ${bound(true)} 人 → 第三、四版 ${bound(false)} 人</p>`:'<b class="gold">點上方路線或技能，預覽敵方首擊</b><p>聖誕馬莫與泳池莎赫從五路分別起手，單次最多命中由 3 人降至 2 人。直線穿透仍可能同時打到 C1 和 C5。</p>')+'<small>各路只取最前方目標，紅框為受擊角色。只算開場範圍，不含跳過、集中攻擊、嘲諷、傷害與死亡。直線以貫穿該路為例。</small>'
+  $('#gaList').innerHTML=units.map((u,i)=>`<button class="pick56" onclick="detail('${u[0]}')"><b class="gold">${i+1}</b>${pic(u[0])}<span><b>${pos(u)} · ${by[u[0]].title} ${by[u[0]].name} ${has(by[u[0]])?'+'+level(by[u[0]]):'· 未記錄'}</b><small>${old?'前版位置，供對照':u[5]}</small></span><b>${u[3]}</b></button>`).join('')
  }
  render()
 }
