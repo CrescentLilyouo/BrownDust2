@@ -16,7 +16,9 @@ let f=defaults(),mine='已持有',category='全部',page='',slot=0,template=0,ed
 const ordered=[...feat.map(i=>by[i]),...DB.filter(b=>!feat.includes(b.id))]
 function route(){
  dlg.close();let [loc,sub]=location.hash.slice(1).split('/');page=loc==='arena'||loc==='raid'||Object.hasOwn(navs,loc)?loc:'atlas'
- $('nav').innerHTML=Object.entries(navs).slice(0,-1).map(([key,[i,t]])=>`<a class="${page===key?'active':''}" href="#${key}">${ic(i,19)}${t}</a>`).join('')
+ const links=Object.entries(navs).filter(([key])=>key!=='mine')
+ links.splice(1,0,['arena',['swords','黃金競技場']])
+ $('nav').innerHTML=links.map(([key,[i,t]])=>`<a class="${page===key?'active':''}" href="#${key}">${ic(i,19)}${t}</a>`).join('')
  $('.my').innerHTML=ic('backpack',19)+'我的收藏';$('.my').classList.toggle('active',page==='mine')
  if(page==='guides'){category=sub==='start'?'新手':sub==='equip'?'裝備':'全部';guideQ=''}
  if(page==='atlas'||page==='mine'){f=defaults();if(page==='mine'){f.mode='服裝';mine='已持有'}atlas()}else ({arena:arena56,raid, guides:guides,teams:teams,events:calendar,resources:resources})[page]()
@@ -154,7 +156,7 @@ async function restore(input){
  }catch{toast('格式錯誤，請選擇手帳匯出的 JSON 備份')}input.value=''
 }
 
-const arenaNotice='<a class="notice" href="#arena"><strong>'+ic('swords')+'黃金競技場 S56</strong><i></i><b>8 人站位圖 · 五路首擊試算與庇護</b><time>12/24 – 12/30</time>'+ic('chevron-right')+'</a>'
+const arenaNotice='<a class="notice" href="#arena"><strong>'+ic('swords')+'黃金競技場 S56</strong><i></i><b>第三版 · 中路掩護與五路首擊試算</b><time>12/24 – 12/30</time>'+ic('chevron-right')+'</a>'
 function arena56(){
  const lanes='ABCDE', banned=['B1','E2','A4','D5']
  const units=[
@@ -217,7 +219,7 @@ function arena56(){
  function render(){
   choice('#gaLayouts',['新版','前版'],+old,i=>old=!!i)
   choice('#gaBless',['先攻 · 4 點','後攻 · 7 點'],+second,i=>second=!!i)
-  $('#gaName').textContent=old?'前版 · 雙側前排':'新版 · 中路掩護'
+  $('#gaName').textContent=old?'前版 · 雙側前排':'第三版 · 中路掩護'
   $('#gaBuff').innerHTML='<b class="gold">和諧恩寵 II ② ＋ 言靈祝福 ②</b><p>水、光、暗滿足三屬條件，全隊生命力增加 350%。言靈保護首動免受沉默。</p>'+(second?'<b class="gold">再加聖域恩寵 II ② ＋ 煙幕展開 ①</b><p>聖域的防護罩降低 40% 所受傷害。煙幕讓敵方前兩回合致命率減少 50%、致命傷害減少 300%，保留馬莫的正常選敵。若對手多靠非暴擊物魔攻擊，可改士氣削弱。</p>':'')
   choice('#gaModes',['只看陣型',...modes],test?mode+1:0,i=>{test=i>0;mode=Math.max(0,i-1)})
   let {anchor,list}=hit(old,lane), pos=u=>u[old?2:1]
