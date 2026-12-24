@@ -194,7 +194,7 @@ async function restore(input){
  }catch{toast('格式錯誤，請選擇手帳匯出的 JSON 備份')}input.value=''
 }
 
-const arenaNotice='<a class="notice" href="#arena"><strong>'+ic('swords')+'黃金競技場 S56</strong><i></i><b>第四版 · 首動沉默、對水換人與舊版比較</b><time>12/24 – 12/30</time>'+ic('chevron-right')+'</a>'
+const arenaNotice='<a class="notice" href="#arena"><strong>'+ic('swords')+'黃金競技場 S56</strong><i></i><b>第三版 · 恢復言靈祝福，對照先後攻出手時機</b><time>12/24 – 12/30</time>'+ic('chevron-right')+'</a>'
 function arena56(){
  const lanes='ABCDE', banned=['B1','E2','A4','D5']
  const units=[
@@ -222,12 +222,12 @@ function arena56(){
    ['Venaka_2','A2','D4',30,'貝那卡','用單段風傷打 A 路。若對位水屬馬莫，可利用屬性優勢。別把風脆弱加給非風隊員。'],
    originals[2],['Eleaneer_2','E4','A3',30,'艾尼爾','提前至第五動。十字沉默只影響命中且未免疫的敵人，已出手者不會倒回行動。'],
    originals[3],originals[4],['Yuri_1','D2','E3',30,'尤里','D 路四段後解除可移除增益。若使者反擊仍在，先看回放再決定是否改路。']]
- let variant=0,old=false,lane=1,mode=0,test=false,second=false
+ let variant=2,old=false,lane=1,mode=0,test=false,second=false
  function selectPlan(i){
    variant=i;old=i===3
    units.splice(0,8,...(i===0?fourth:originals).map(row=>row.slice()))
  }
- selectPlan(0)
+ selectPlan(variant)
  const at=(pos,v)=>units.findIndex(u=>u[v?2:1]===pos)
  function hit(v,i){
    let anchor=points.find(p=>p[0]===lanes[i]&&at(p,v)>=0)
@@ -264,15 +264,18 @@ function arena56(){
  <p id="gaPlan" class="sub"></p><div class="grid56" id="gaGrid"></div>
  <p class="sub">敵方在上方。斜盤最高格為 A1，往右下到 E1，往左下到 A5。右上數字為出手順位，點頭像查看技能。</p>
  <div id="gaModes" class="switch56"></div><div id="gaResult" aria-live="polite"></div>
- </section><section class="panel"><h3>鬥士的庇護</h3><div class="switch56" id="gaBless"></div><div id="gaBuff"></div></section></div>
+ </section><section class="panel"><h3>鬥士的庇護</h3><div class="switch56" id="gaBless"></div><div id="gaBuff"></div><h4>出手前，對方已行動幾次？</h4><div id="gaTiming" aria-live="polite"></div><small>依雙方逐人交替推算，假設前面的人都存活並依序行動。普攻也算一次，未計入擊倒或跳過。</small></section></div>
  <div class="stack"><section class="panel"><h3>共用出手順序</h3><p class="sub">先後攻共用一套陣型。右欄為本季費用，+ 數取自本機。點服裝看技能。</p><div id="gaOwned"></div><div id="gaList"></div><h4 id="swapTitle">同費替換 · 原位各 30 點</h4><div id="gaSwaps"></div><small>切換會同步變更頭像與出手表，不更動持有紀錄。</small></section>
- <section class="panel prose"><h3>三場敗局，先看首動</h3>
- <p class="sub">依兩場先攻、一場後攻的開場畫面整理。只看得見陣容、庇護與順序，無法確認首個陣亡或致命一擊。以下為試排。</p>
- <h4>先攻碰到雙馬莫</h4><p>對方首位死亡之夜以自身最大生命力打八段，第二位奇蹟聖誕也吃生命力。先試封第一位，第二位仍可發動。海倫娜維持第二動，趕在對手第二動前減傷。若對方水屬仍在 A 路，測風之舞姬補傷。</p>
- <h4>先攻碰到小紅帽與雙神聖悠絲緹亞</h4><p>小紅帽首動能上全隊能量防衛、致命率和致命傷害。等第四動莎赫解增益，對方第二、三位已經出手。前鋒沉默若命中，可在開盾前攔截，仍要提防雙輸出。</p>
- <h4>後攻碰到賽爾與使者</h4><p>沉默只指向第一位賽爾。對手第二位使者布萊德行動後，打中她可能引發全隊受傷的反擊。若回放證實是反擊致死，試把 D2 尤里與 A2 貝那卡對調，用單段取代四段，並確認選敵沒有被改寫。</p>
- <h4>怎麼比較</h4><p>先用「只換庇護」對照第三版，再試第四版。分開記先後攻、對方首位有沒有開技、哪一動先減員、勝負。若反而是己方馬莫常被沉默，就換回言靈祝福。盡量比較相同類型的對手。</p>
- <p class="sub">2026/12/24 11:30（台灣）核對。依 S56 禁格、服裝費用與技能範圍推演，未經實戰勝率驗證。GameKee 的 S55 配置僅供比較。</p>
+ <section class="panel prose"><h3>為什麼恢復第三版？</h3>
+ <p>第四版實戰回饋較差，暫停推薦。先把貝那卡換回墮落之星安潔莉卡放 D2，白雷尤里回 A2。若只換過庇護，先後攻只須把前鋒沉默換回言靈祝福。</p>
+ <p>第三版把挑釁提前一動，解增益和魯的追擊各提前兩動。兩版站的八格相同，首擊範圍試算無法反映這些時機差異。</p>
+ <h4>回放先看第一個分歧</h4>
+ <p>先看馬莫有沒有成功開技能，再看愛麗絲挑釁前有沒有人倒下。若已經減員，記下敵方第幾動、打到哪一格。若全員存活，再看莎赫解到誰、魯有沒有跟上。</p>
+ <details><summary>三種開場的檢查重點</summary>
+ <p>雙馬莫隊｜第一位死亡之夜和第二位奇蹟聖誕都靠自身血量打傷害。先攻時確認海倫娜是否在敵方第二動前開出減傷，後攻時海倫娜第二動已晚於敵方第二動。</p>
+ <p>小紅帽與雙神聖悠絲緹亞｜莎赫即使排第四，也趕不及在敵方第二、三動前解盾。看第一波是誰被命中，別只看後續解掉多少增益。</p>
+ <p>賽爾與使者｜第一位是賽爾，前鋒沉默無法封住第二位布萊德。確認全隊是否在打中使者後一起掉血，再判斷反擊的影響。</p></details>
+ <p class="sub">開場畫面只能確認陣容與攻序，尚無法判定實際敗因。2026/12/24 11:41（台灣）調整。依 S56 禁格、服裝費用與技能範圍推演，未經實戰勝率驗證。GameKee 的 S55 配置僅供比較。</p>
  ${link(['庇護圖鑑','https://browndust2-db.souseha.com/tw/blessings'])}${link(['GameKee 歷季陣容','https://www.gamekee.com/zsca2/684719.html'])}${link(['賽季公告','https://v3.gamekee.com/zsca2/739154.html'])}</section></div></div>`
  function choice(id,labels,sel,fn){
   let root=$(id);root.replaceChildren(...labels.map((label,i)=>{let b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed',i===sel);b.onclick=()=>{fn(i);render();root.children[i]?.focus({preventScroll:true})};return b}))
@@ -282,7 +285,7 @@ function arena56(){
   $('#gaOwned').innerHTML='<a class="gold" href="#mine">本機已記錄 '+cnt+' / 8 件 · 我的收藏 ↗</a>'
   const swaps=$('#gaSwaps');swaps.replaceChildren()
   $('#swapTitle').hidden=variant===0
-  if(variant===0)swaps.innerHTML='<p>點「只換庇護」可換回墮落之星與原出手順，再測同費替換。</p>'
+  if(variant===0)swaps.innerHTML='<p>點「第三版」可還原八人、出手順與言靈祝福。</p>'
   for(let [i,id,short,note] of (variant===0?[]:substitutes)){
     let e=document.createElement('div'),alt=units[i][0]===id,b=by[id]
     e.className='switch56'
@@ -293,15 +296,18 @@ function arena56(){
     button.onclick=()=>{units[i]=alt?originals[i].slice():[id,originals[i][1],originals[i][2],30,short,note];render()}
     e.append(button);swaps.append(e)
   }
-  choice('#gaLayouts',['第四版','只換庇護','第三版','前版'],variant,selectPlan)
+  const order=[2,1,0,3]
+  choice('#gaLayouts',['第三版','只換庇護 · 對照','第四版 · 對照','前版'],order.indexOf(variant),i=>selectPlan(order[i]))
   choice('#gaBless',['先攻 · 4 點','後攻 · 7 點'],+second,i=>second=!!i)
-  $('#gaName').textContent=['第四版 · 風屬補刀','第三版陣型 · 只換庇護','第三版 · 中路掩護','前版 · 雙側前排'][variant]
-  $('#gaPlan').textContent=['先測只換庇護，再用貝那卡取代安潔莉卡。八格位置不變，A2 改打風傷，尤里移到 D2。','保留第三版八人、站位及順序，單獨測試言靈祝福換前鋒沉默。','保留言靈祝福，防對方開局沉默。','同季舊陣，供比較首擊範圍。'][variant]
+  $('#gaName').textContent=['第四版 · 僅供對照','第三版陣型 · 只換庇護','第三版 · 中路掩護','前版 · 雙側前排'][variant]
+  $('#gaPlan').textContent=['非預設。貝那卡提前出手，愛麗絲與莎赫延後，並失去言靈保護。','保留第三版八人、站位及順序，單獨測試言靈祝福換前鋒沉默。','先後攻都用言靈祝福。愛麗絲第三動開挑釁，泳池莎赫第四動解增益，魯第五動接同一路。','同季舊陣，供比較首擊範圍。'][variant]
   $('#gaBuff').innerHTML=(variant<2?
-    '<b class="gold">和諧恩寵 II ② ＋ 前鋒沉默 ②</b><p>三場開局都未見對方裝備言靈祝福。首回合嘗試沉默敵方第一順位，換掉自身的免疫。若對方有言靈或第一位已倒下，不能指望轉封第二位。</p>':
+    '<b class="gold">和諧恩寵 II ② ＋ 前鋒沉默 ②</b><p>僅供對照。前鋒沉默只針對第一順位，無法阻止第二順位出手。換掉言靈後，己方也會失去免疫。</p>':
     '<b class="gold">和諧恩寵 II ② ＋ 言靈祝福 ②</b><p>言靈讓全隊免疫沉默、擊退及弱化。</p>')+
     (second?'<b class="gold">再加聖域恩寵 II ② ＋ 士氣削弱 ①</b><p>聖域給全隊 40% 防護罩減傷，士氣削弱前兩回合降低敵方攻擊力與魔法力各 50%，不直接壓低依最大生命力計算的倍率。對暴擊隊可改煙幕展開 ①。</p>':'')+
     '<small>滿足至少三種不同屬性，和諧恩寵 II 使全隊生命力增加 350%。合計 '+(second?'7 / 7':'4 / 4')+' 點。先後攻各自設定，配對前選好。</small>'
+  const before=(team,id)=>team.findIndex(u=>u[0]===id)+Number(second)
+  $('#gaTiming').innerHTML='<p class="sub">'+(second?'我方後攻':'我方先攻')+' · 第三版 → 第四版</p>'+[ [2,'愛麗絲挑釁'],[3,'泳池莎赫解增益'],[4,'魯追擊'] ].map(([i,label])=>'<div class="row between"><span>'+label+'</span><b>'+before(originals,originals[i][0])+' 次 → '+before(fourth,originals[i][0])+' 次</b></div>').join('')
   choice('#gaModes',['只看陣型',...modes],test?mode+1:0,i=>{test=i>0;mode=Math.max(0,i-1)})
   let {anchor,list}=hit(old,lane), pos=u=>u[old?2:1]
   let grid=$('#gaGrid')
